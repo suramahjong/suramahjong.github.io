@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sura Mahjong — Play online</title>
+<meta name="theme-color" content="#F8F3EC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F8F3EC;--ink:#3A3A32;--soft:#6F675E;--card:#FFFDF9;--line:#EADFD3;--pink:#EBC9C3;--pink2:#F3E1DD;--pinkd:#B7746A;--sage:#56713F;--sage2:#EEF2E6;--felt:#2F7A4F;--felt2:#22603D;--wood:#8A5A34;--bad:#B0453C}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:clip}
+h1,h2,.serif{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;margin:0;line-height:1.05}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{background:var(--sage);color:#fff;border-radius:16px;min-height:50px;padding:0 20px;font-weight:700;font-size:16px}
+.btn:disabled{opacity:.45;cursor:default}
+.ghost{background:var(--card);color:var(--ink);border:1px solid #D9CDBF;border-radius:14px;min-height:46px;padding:0 16px;font-weight:600}
+.pinkb{background:var(--pink);color:#5C3530;border-radius:14px;min-height:46px;padding:0 16px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--soft);text-transform:uppercase}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+input[type=text]{width:100%;height:52px;border-radius:14px;border:1px solid #D9CDBF;background:#fff;padding:0 14px;font-size:16px;color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:12px}
+.muted{color:var(--soft);font-size:14px}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:#4E8A3E}
+.brand{display:flex;flex-direction:column;line-height:1}.brand b{font:italic 600 28px 'Cormorant Garamond',serif;color:var(--sage)}.brand small{font-size:9px;letter-spacing:.3em;color:var(--soft)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lang{display:flex;gap:4px}.lang button{background:none;color:var(--soft);font-size:13px;font-weight:600;padding:6px 8px;border-radius:8px}.lang button.on{background:#fff;color:var(--ink)}
+.tile{width:var(--tw,40px);aspect-ratio:3/4;border-radius:6px;background:#FFFDF6 center/cover no-repeat;box-shadow:0 2px 0 #C9B99F,0 3px 6px #0002;flex:none}
+.tile.sm{--tw:26px}.tile.xs{--tw:20px}
+.tile.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--pinkd),0 6px 10px #0003}
+.tile.back{background:linear-gradient(135deg,#7BA37E,#4F7F55);box-shadow:0 1px 0 #2d4f33}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#3A3A32;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><p class="muted">Loading…</p></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
