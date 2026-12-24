@@ -74,7 +74,8 @@ const TILE_NAME = {
 };
 
 // ---------- state ----------
-const S = { lang: 'en', screen: 'boot', me: null, filter: 'all', tables: [], online: 1, tableId: null, table: null, players: [], gameId: null, view: null, sel: [], busy: false, mode: 'learning', turn: 20 };
+const S = { lang: 'en', screen: 'boot', me: null, filter: 'all', tables: [], online: 1, tableId: null, table: null, players: [], gameId: null, view: null, sel: [], busy: false, mode: 'learning', turn: 12 };
+try { S.turn = +(localStorage.getItem('sura_turn') ?? 12); } catch (e) {}
 try { S.lang = localStorage.getItem('sura_lang') || (navigator.language || 'en').slice(0, 2); } catch (e) {}
 if (!TX[S.lang]) S.lang = 'en';
 const T = () => TX[S.lang];
@@ -204,7 +205,7 @@ const link = () => `${location.origin}${location.pathname}?t=${encodeURIComponen
 // ---------- Game ----------
 let poll = 0, tickT = 0;
 async function goGame(gid, view) {
-  unsub(); S.screen = 'game'; S.gameId = gid; S.sel = []; ORDER = null; lastHand = []; PICK = []; CARD_OPEN = null; STARTED = false; SAID = {};
+  unsub(); S.screen = 'game'; S.gameId = gid; S.sel = []; lastJSON = ''; ORDER = null; lastHand = []; PICK = []; CARD_OPEN = null; STARTED = false; SAID = {};
   try { PICK = JSON.parse(localStorage.getItem('sura_pick_' + gid) || '[]'); if (PICK.length) STARTED = true; } catch (x) { PICK = []; }
   if (S.tableId == null) { const { data: g } = await sb.from('games').select('table_id').eq('id', gid).single(); S.tableId = g.table_id; }
   { const { data: pl } = await sb.rpc('table_players', { p_table: S.tableId }); S.players = pl || []; } // bots are seated at start
@@ -213,23 +214,37 @@ async function goGame(gid, view) {
   clearInterval(poll); poll = setInterval(() => { if (S.screen === 'game' && S.view?.phase !== 'over') refresh(); }, 5000);
 }
 async function refresh() { try { const r = await fn({ action: 'state', game_id: S.gameId }); setView(r.view); } catch (e) { /* keep last view */ } }
+let lastJSON = '';
 function setView(v) {
   if (DRAG && DRAG.on) { DRAG.pendView = v; return; }
+  const j = JSON.stringify(v); if (j === lastJSON && S.view) return; lastJSON = j;
   const old = S.view; S.view = v;
   const handKey = v.my_hand.join(); if (!old || old.my_hand.join() !== handKey || old.phase !== v.phase || old.stage !== v.stage) S.sel = [];
   render();
   notes(v);
   // take the tile from the wall by yourself, like the practice game
   if (v.phase === 'play' && v.stage === 'draw' && v.turn === v.my_seat && !S.busy) {
-    const key = 'd' + v.wall_count; if (S.autoDrew !== key) { S.autoDrew = key; setTimeout(() => { const w = S.view; if (w && w.phase === 'play' && w.stage === 'draw' && w.turn === w.my_seat) { if (S.busy) { S.autoDrew = null; setTimeout(refresh, 400); } else act({ action: 'draw' }); } else S.autoDrew = null; }, 500); }
+    const key = 'd' + v.wall_count; if (S.autoDrew !== key) { S.autoDrew = key; setTimeout(() => { const w = S.view; if (w && w.phase === 'play' && w.stage === 'draw' && w.turn === w.my_seat) { if (S.busy) { S.autoDrew = null; setTimeout(refresh, 400); } else act({ action: 'draw' }); } else S.autoDrew = null; }, 120); }
   }
   clearTimeout(tickT);
   if (v.claim?.deadline) { const ms = v.claim.deadline - Date.now(); tickT = setTimeout(refresh, Math.max(300, ms + 400)); }
 }
+function optimistic(body) {
+  const v = S.view; if (!v) return;
+  const w = JSON.parse(JSON.stringify(v)), me = w.my_seat;
+  if (body.action === 'discard') {
+    const i = w.my_hand.indexOf(body.tile); if (i < 0) return;
+    w.my_hand.splice(i, 1); w.discards.push({ k: body.tile, from: me }); w.hand_counts[me]--; w.stage = 'claim';
+    w.claim = { from: me, tile: body.tile, deadline: 0 }; w.waiting_for = []; if (w.hint) w.hint.suggest = [];
+  } else if (body.action === 'claim' && body.type === 'pass') { w.waiting_for = w.waiting_for.filter(x => x !== me); }
+  else if (body.action === 'pass' || body.action === 'courtesy' || body.action === 'vote') { w.waiting_for = w.waiting_for.filter(x => x !== me); }
+  else return;
+  S.sel = []; S.view = w; render();
+}
 async function act(body) {
-  if (S.busy) return; S.busy = true;
+  if (S.busy) return; S.busy = true; optimistic(body);
   try { const r = await fn({ ...body, game_id: S.gameId }); S.busy = false; setView(r.view); }
-  catch (e) { S.busy = false; toast(errText(e)); if (e.view) setView(e.view); else render(); }
+  catch (e) { S.busy = false; lastJSON = ''; toast(errText(e)); if (e.view) setView(e.view); else refresh(); }
 }
 const pname = seat => { const p = S.players.find(x => x.seat === seat); if (!p) return T().seatN[seat]; return p.is_me ? T().you : p.name; };
 
@@ -266,8 +281,6 @@ function renderHall() {
       ${x.status === 'waiting' ? `<button class="btn" style="min-height:42px" data-sit="${x.id}">${t.sit}</button>` : ''}</div>`).join('') : `<p class="muted">${t.none}</p>`}
     <div class="card col" style="background:var(--pink2);border:0"><div class="row"><div style="flex:1"><b>${t.own}</b><div class="muted">${t.ownSub}</div></div></div>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="${S.mode === 'learning' ? 'btn' : 'ghost'}" style="min-height:40px;font-size:14px" data-mode="learning">${t.modeL}</button><button class="${S.mode === 'fair' ? 'btn' : 'ghost'}" style="min-height:40px;font-size:14px" data-mode="fair">${t.modeF}</button></div>
-      <div class="lbl" style="margin-top:4px">${t.time}</div>
-      <div class="row" style="gap:8px;flex-wrap:wrap">${[6, 12, 20, 0].map(n => `<button class="${S.turn === n ? 'btn' : 'ghost'}" style="min-height:40px;font-size:14px;padding:0 14px" data-turn="${n}">${n ? t.secs(n) : '∞'}</button>`).join('')}</div>
       <button class="pinkb" id="mk">${t.create}</button></div>
     <form id="codeF" class="col card"><label class="lbl" for="cd">${t.code}</label><div class="row"><input id="cd" type="text" placeholder="${t.codePh}" autocomplete="off" style="text-transform:uppercase"><button class="ghost" type="submit">${t.join}</button></div></form>
   </div>`;
@@ -433,7 +446,7 @@ function renderGame() {
     ${v.revealed ? `<div class="lbl">${t.hands}</div>${v.revealed.map((hh, i) => `<div><div class="muted">${esc(pname(i))}</div><div class="row" style="gap:2px;flex-wrap:wrap">${hh.slice().sort((a, b) => ORD(a) - ORD(b)).map(k => tileImg(k, 'xs')).join('')}</div></div>`).join('')}` : ''}
     <button class="btn" id="toHall">${t.again}</button></div>` : '';
   const wb = v.wall_count;
-  $app.innerHTML = `<div class="wrap col" style="gap:10px;padding-bottom:24px">${header(v.phase !== 'over' ? `<button class="ghost" id="leaveG" style="min-height:36px;font-size:13px;padding:0 12px">${{en:'Leave game',es:'Salir',ru:'Выйти из партии'}[S.lang]}</button>` : '')}
+  $app.innerHTML = `<div class="wrap col" style="gap:10px;padding-bottom:24px">${header(v.phase !== 'over' ? `<label class="gtime">${t.time} <select id="gtm">${[6, 12, 20, 0].map(n => `<option value="${n}" ${(v.turn_ms || 0) === n * 1000 ? 'selected' : ''}>${n ? t.secs(n) : ({ en: 'no limit', es: 'sin límite', ru: 'без лимита' })[S.lang]}</option>`).join('')}</select></label><button class="ghost" id="leaveG" style="min-height:36px;font-size:13px;padding:0 12px">${{en:'Leave game',es:'Salir',ru:'Выйти из партии'}[S.lang]}</button>` : '')}
     <div class="gtab3"><div class="gfloor"><div class="gwt">${backs(Math.min(16, Math.ceil(wb / 8)))}</div><div class="gwl">${backs(Math.min(9, Math.ceil(wb / 14)))}</div><div class="gwr">${backs(Math.min(9, Math.ceil(wb / 14)))}</div></div>
       ${oppBox(rel(2), 'go2')}${oppBox(rel(3), 'go3')}${oppBox(rel(1), 'go1')}
       <div class="gcen">${last ? `<div class="glast">${tileImg(last.k)}<small>${esc(pname(last.from))}</small></div>` : ''}<div class="gpile">${pile}</div><div class="gw">${t.wall(wb)}</div></div></div>
@@ -513,6 +526,9 @@ const endDrag = () => {
   if (d.pendView) setView(d.pendView); else render();
 };
 window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag);
+document.addEventListener('change', e => {
+  if (e.target.id === 'gtm') { const n = +e.target.value; S.turn = n; try { localStorage.setItem('sura_turn', String(n)); } catch (x) {} act({ action: 'time', seconds: n }); }
+});
 document.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'nameF') signIn(document.getElementById('nm').value);
@@ -521,7 +537,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224l';
+const APP_VERSION = '20261224m';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
