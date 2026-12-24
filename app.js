@@ -193,7 +193,7 @@ const link = () => `${location.origin}${location.pathname}?t=${encodeURIComponen
 // ---------- Game ----------
 let poll = 0, tickT = 0;
 async function goGame(gid, view) {
-  unsub(); S.screen = 'game'; S.gameId = gid; S.sel = []; ORDER = null; lastHand = []; PICK = []; CARD_OPEN = null;
+  unsub(); S.screen = 'game'; S.gameId = gid; S.sel = []; ORDER = null; lastHand = []; PICK = []; CARD_OPEN = null; STARTED = false;
   if (S.tableId == null) { const { data: g } = await sb.from('games').select('table_id').eq('id', gid).single(); S.tableId = g.table_id; }
   { const { data: pl } = await sb.rpc('table_players', { p_table: S.tableId }); S.players = pl || []; } // bots are seated at start
   if (view) setView(view); else await refresh();
@@ -278,7 +278,15 @@ const CARD_TX = {
   ru: { h: 'Учебная карточка', pick: 'Нажмите на одну или две руки, которые будете собирать.', yours: 'Ваши руки', none: 'Выберите руку на карточке ниже', colors: 'Цвета — не масти: один цвет = одна масть, разные цвета = разные масти. Какую масть взять, решаете вы.', away: n => n ? `не хватает ${n}` : 'собрана!' },
   es: { h: 'Carta de práctica', pick: 'Toca una o dos manos que vas a formar.', yours: 'Tus manos', none: 'Elige una mano en la carta de abajo', colors: 'Los colores no son palos: un color = un palo, colores distintos = palos distintos. Tú eliges cuál.', away: n => n ? `faltan ${n}` : '¡completa!' },
 };
-let PICK = [], CARD_OPEN = null;
+let PICK = [], CARD_OPEN = null, STARTED = false;
+const CH_TX = {
+  en: { intro: 'Look at your tiles and choose the hand you will build on the card below. Then start the Charleston — the tile swap before play: three passes of 3 tiles (right, across, left).', start: 'Start the Charleston', pickFirst: 'First choose a hand on the card.',
+        title: (r, n) => `Charleston ${r} · pass ${n} of 3`, choose: d => `Choose 3 tiles to pass ${d}`, btn: { R: 'Pass right →', A: 'Pass across ↑', L: 'Pass left ←' } },
+  ru: { intro: 'Посмотрите плитки и выберите на карточке ниже руку, которую будете собирать. Затем начните Чарльстон — обмен плитками перед игрой: три передачи по 3 плитки (вправо, напротив, влево).', start: 'Начать Чарльстон', pickFirst: 'Сначала выберите руку на карточке.',
+        title: (r, n) => `Чарльстон ${r} · передача ${n} из 3`, choose: d => `Выберите 3 плитки и передайте ${d}`, btn: { R: 'Передать вправо →', A: 'Передать напротив ↑', L: 'Передать влево ←' } },
+  es: { intro: 'Mira tus fichas y elige en la carta de abajo la mano que vas a formar. Luego empieza el Charleston: el intercambio de fichas antes de jugar, tres pases de 3 fichas (derecha, enfrente, izquierda).', start: 'Empezar el Charleston', pickFirst: 'Primero elige una mano en la carta.',
+        title: (r, n) => `Charleston ${r} · pase ${n} de 3`, choose: d => `Elige 3 fichas para pasar ${d}`, btn: { R: 'Pasar a la derecha →', A: 'Pasar enfrente ↑', L: 'Pasar a la izquierda ←' } },
+};
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ccard')) CARD_OPEN = e.target.open; }, true);
 const SM = () => window.SMAG && window.SMAG._t;
 const lineOf = h => { const H = SM().HANDS[h]; return H.cl.map(([t, c]) => `<span style="color:${SM().COL[c]}">${esc(t)}</span>`).join(' '); };
@@ -333,7 +341,17 @@ function renderGame() {
   const last = v.discards[v.discards.length - 1];
   const pile = v.discards.slice(-25, -1).map(d => tileImg(d.k, 'xs')).join('');
   let status = '', actions = '', selMax = 0, noJ = false;
-  if (v.phase === 'charleston') { status = waitingMe ? t.pass3(t.dir[v.dir]) : t.waitOthers; if (waitingMe) { selMax = 3; noJ = true; actions = `<button class="btn" data-a="pass" ${S.sel.length === 3 ? '' : 'disabled'}>${t.passBtn}</button>`; } }
+  if (v.phase === 'charleston') {
+    const X = CH_TX[S.lang];
+    if (v.round > 1 || v.step > 0) STARTED = true;
+    if (!STARTED && waitingMe) {
+      status = X.intro;
+      actions = `<button class="btn" data-a="startCh" ${PICK.length ? '' : 'disabled'}>${X.start}</button>` + (PICK.length ? '' : `<p class="gmsg" style="flex-basis:100%;margin:4px 0 0;font-size:13px">${X.pickFirst}</p>`);
+    } else {
+      status = `<b>${X.title(v.round, v.step + 1)}</b><br>` + (waitingMe ? X.choose(t.dir[v.dir]) : t.waitOthers);
+      if (waitingMe) { selMax = 3; noJ = true; actions = `<button class="btn" data-a="pass" ${S.sel.length === 3 ? '' : 'disabled'}>${X.btn[v.dir] || t.passBtn}</button>`; }
+    }
+  }
   else if (v.phase === 'vote') { status = waitingMe ? t.voteQ : t.waitOthers; if (waitingMe) actions = `<button class="btn" data-a="voteY">${t.yes}</button><button class="ghost" data-a="voteN">${t.no}</button>`; }
   else if (v.phase === 'court') { status = waitingMe ? t.courtQ : t.waitOthers; if (waitingMe) { selMax = 3; noJ = true; actions = `<button class="btn" data-a="court">${t.offer(S.sel.length)}</button>`; } }
   else if (v.phase === 'play') {
@@ -398,6 +416,7 @@ document.addEventListener('click', e => {
   }
   if (b.dataset.x) { const [o, g] = b.dataset.x.split(',').map(Number); return act({ action: 'exchange', owner: o, group: g }); }
   const a = b.dataset.a; if (!a) return; const v = S.view, tiles = () => S.sel.map(i => v.my_hand[i]);
+  if (a === 'startCh') { STARTED = true; CARD_OPEN = false; return render(); }
   if (a === 'pass') return act({ action: 'pass', tiles: tiles() });
   if (a === 'voteY') return act({ action: 'vote', yes: true });
   if (a === 'voteN') return act({ action: 'vote', yes: false });
