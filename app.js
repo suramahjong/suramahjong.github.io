@@ -465,7 +465,7 @@ document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
 const APP_VERSION = '20261224d';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
-  if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') location.replace('online.html?v=' + j.v + location.hash);
+  if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
 if (location.hash === '#test') window.__sura = { S, goGame, goRoom, render };
 boot();
