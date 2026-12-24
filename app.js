@@ -213,7 +213,18 @@ async function goGame(gid, view) { OZ = null;
   chans.push(sb.channel('game-' + gid).on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'games', filter: `id=eq.${gid}` }, () => refresh()).subscribe());
   clearInterval(poll); poll = setInterval(() => { if (S.screen === 'game' && S.view?.phase !== 'over') refresh(); }, 5000);
 }
-async function refresh() { try { const r = await fn({ action: 'state', game_id: S.gameId }); setView(r.view); } catch (e) { /* keep last view */ } }
+let refreshN = 0;
+async function refresh() {
+  try { const r = await fn({ action: 'state', game_id: S.gameId }); setView(r.view); } catch (e) { /* keep last view */ }
+  if (++refreshN % 3 === 0 && S.tableId != null && S.players.some(p => !p.is_bot && !p.is_me)) checkSeats();
+}
+async function checkSeats() {
+  const { data: pl } = await sb.rpc('table_players', { p_table: S.tableId }); if (!pl) return;
+  const gone = S.players.filter(p => !p.is_bot && pl.some(q => q.seat === p.seat && q.is_bot));
+  S.players = pl;
+  gone.forEach(p => { const nb = pl.find(q => q.seat === p.seat); toast({ en: `${p.name} left — bot ${nb.name} took the seat`, es: `${p.name} salió: el bot ${nb.name} ocupa su lugar`, ru: `${p.name} вышла из игры — её место занял бот ${nb.name}` }[S.lang], 4500); });
+  if (gone.length) { lastJSON = ''; render(); }
+}
 let lastJSON = '';
 function setView(v) {
   if (DRAG && DRAG.on) { DRAG.pendView = v; return; }
@@ -283,7 +294,19 @@ function renderHall() {
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="${S.mode === 'learning' ? 'btn' : 'ghost'}" style="min-height:40px;font-size:14px" data-mode="learning">${t.modeL}</button><button class="${S.mode === 'fair' ? 'btn' : 'ghost'}" style="min-height:40px;font-size:14px" data-mode="fair">${t.modeF}</button></div>
       <button class="pinkb" id="mk">${t.create}</button></div>
     <form id="codeF" class="col card"><label class="lbl" for="cd">${t.code}</label><div class="row"><input id="cd" type="text" placeholder="${t.codePh}" autocomplete="off" style="text-transform:uppercase"><button class="ghost" type="submit">${t.join}</button></div></form>
+    ${S.delAsk ? `<div class="card col" style="border:2px solid #B4463C"><p style="margin:0">${DEL()[S.lang].q}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" style="background:#B4463C" id="delYes">${DEL()[S.lang].y}</button><button class="ghost" id="delNo">${DEL()[S.lang].n}</button></div></div>`
+      : `<p class="muted" style="text-align:center;font-size:12px"><a href="privacy.html#${S.lang}" style="color:inherit">${{en:'Privacy',es:'Privacidad',ru:'Конфиденциальность'}[S.lang]}</a> · <a href="terms.html#${S.lang}" style="color:inherit">${{en:'Terms',es:'Términos',ru:'Условия'}[S.lang]}</a> · <button id="delAsk" style="background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer">${DEL()[S.lang].b}</button></p>`}
   </div>`;
+}
+const DEL = () => ({en:{b:'Delete my account',q:'Delete your account for good? Your name, coins, Premium and game history will be erased. This cannot be undone.',y:'Yes, delete forever',n:'Cancel',done:'Your account has been deleted.'},
+ ru:{b:'Удалить мой аккаунт',q:'Удалить аккаунт навсегда? Ваше имя, монеты, Премиум и история игр будут стёрты. Отменить это нельзя.',y:'Да, удалить навсегда',n:'Отмена',done:'Ваш аккаунт удалён.'},
+ es:{b:'Eliminar mi cuenta',q:'¿Eliminar tu cuenta para siempre? Se borrarán tu nombre, monedas, Premium e historial de partidas. No se puede deshacer.',y:'Sí, eliminar para siempre',n:'Cancelar',done:'Tu cuenta ha sido eliminada.'}});
+async function deleteAccount() {
+  const { error } = await sb.rpc('delete_my_account');
+  if (error) return toast(T().err.fallback);
+  try { Object.keys(localStorage).filter(k => k.startsWith('sura_') && k !== 'sura_lang').forEach(k => localStorage.removeItem(k)); } catch (x) {}
+  await sb.auth.signOut().catch(() => {});
+  S.delAsk = false; S.me = null; unsub(); S.screen = 'welcome'; render(); toast(DEL()[S.lang].done, 4000);
 }
 function renderRoom() {
   const t = T(), tb = S.table; if (!tb) { $app.innerHTML = `<div class="wrap">${header()}<p class="muted">…</p></div>`; return; }
@@ -486,6 +509,9 @@ document.addEventListener('click', e => {
   if (b.dataset.mode) { S.mode = b.dataset.mode; return render(); }
   if (b.dataset.turn !== undefined) { S.turn = +b.dataset.turn; return render(); }
   if (b.dataset.sit) return sitAt(b.dataset.sit);
+  if (b.id === 'delAsk') { S.delAsk = true; return render(); }
+  if (b.id === 'delNo') { S.delAsk = false; return render(); }
+  if (b.id === 'delYes') return deleteAccount();
   if (b.id === 'quick') return quickGame();
   if (b.id === 'mk') return createPrivate();
   if (b.id === 'toHall') return goHall();
@@ -568,7 +594,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224p';
+const APP_VERSION = '20261224q';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
