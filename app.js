@@ -204,6 +204,7 @@ const link = () => `${location.origin}${location.pathname}?t=${encodeURIComponen
 let poll = 0, tickT = 0;
 async function goGame(gid, view) {
   unsub(); S.screen = 'game'; S.gameId = gid; S.sel = []; ORDER = null; lastHand = []; PICK = []; CARD_OPEN = null; STARTED = false;
+  try { PICK = JSON.parse(localStorage.getItem('sura_pick_' + gid) || '[]'); if (PICK.length) STARTED = true; } catch (x) { PICK = []; }
   if (S.tableId == null) { const { data: g } = await sb.from('games').select('table_id').eq('id', gid).single(); S.tableId = g.table_id; }
   { const { data: pl } = await sb.rpc('table_players', { p_table: S.tableId }); S.players = pl || []; } // bots are seated at start
   if (view) setView(view); else await refresh();
@@ -443,7 +444,7 @@ document.addEventListener('click', e => {
   if (b.id === 'toHall') return goHall();
   if (b.id === 'go') return startGame();
   if (b.id === 'lv') return leaveTable();
-  if (b.dataset.gp !== undefined) { const h = +b.dataset.gp; PICK = PICK.includes(h) ? PICK.filter(x => x !== h) : [...PICK, h].slice(-2); return render(); }
+  if (b.dataset.gp !== undefined) { const h = +b.dataset.gp; PICK = PICK.includes(h) ? PICK.filter(x => x !== h) : [...PICK, h].slice(-2); try { localStorage.setItem('sura_pick_' + S.gameId, JSON.stringify(PICK)); } catch (x) {} return render(); }
   if (b.id === 'sort') { ORDER = (S.view?.my_hand || []).slice().sort((a, c) => ORD(a) - ORD(c)); return render(); }
   if (b.id === 'cp') { navigator.clipboard?.writeText(link()).then(() => toast(T().copied), () => {}); return; }
   if (b.dataset.i !== undefined && S.screen === 'game') {
@@ -502,7 +503,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224i';
+const APP_VERSION = '20261224j';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
