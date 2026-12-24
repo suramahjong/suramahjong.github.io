@@ -217,7 +217,7 @@ const pname = seat => { const p = S.players.find(x => x.seat === seat); if (!p) 
 
 // ---------- render ----------
 function header(extra = '') {
-  return `<div class="top"><div class="brand"><b>Sura</b><small>MAHJONG ACADEMY</small></div>${extra}
+  return `<div class="top"><a class="brand" href="index.html" style="text-decoration:none" aria-label="Sura Mahjong Academy"><b>Sura</b><small>MAHJONG ACADEMY</small></a>${extra}
   <div class="lang">${['en', 'es', 'ru'].map(l => `<button data-lang="${l}" class="${S.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div></div>`;
 }
 function render() {
@@ -239,7 +239,7 @@ function renderHall() {
   const t = T(); const lvls = ['all', 'beginner', 'intermediate', 'expert'];
   const list = S.tables.filter(x => S.filter === 'all' || x.level === S.filter);
   $app.innerHTML = `<div class="wrap col">${header(`<span class="pill"><span class="dot"></span><span id="onl">${t.online(S.online)}</span></span>`)}
-    <h1 style="font-size:40px">${t.hall}</h1>
+    <div class="row" style="justify-content:space-between"><h1 style="font-size:40px">${t.hall}</h1><a class="ghost" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none;min-height:40px;font-size:14px">← ${{en:'Lessons',es:'Lecciones',ru:'Уроки'}[S.lang]}</a></div>
     <div class="row" style="flex-wrap:wrap;gap:8px">${lvls.map(l => `<button class="${S.filter === l ? 'btn' : 'ghost'}" style="min-height:36px;border-radius:999px;padding:0 14px;font-size:14px" data-f="${l}">${t[l]}</button>`).join('')}</div>
     <button class="btn" id="quick">⚡ ${t.quick}</button><p class="muted" style="margin:-6px 0 0;text-align:center">${t.quickSub}</p>
     <div class="lbl">${t.free}</div>

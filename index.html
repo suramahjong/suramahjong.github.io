@@ -2,92 +2,460 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sura Mahjong — Play online</title>
-<meta name="theme-color" content="#F8F3EC">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sura Mahjong Academy</title>
+<meta name="claude:search" content="A free beginner app for learning American mahjong in Russian, English and Spanish. Short lessons with quizzes, a tile-recognition trainer with optional labels, a practice card, and points and levels that unlock new tile designs. Looks like a mahjong table: deep green felt with ivory tiles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;500;600;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F8F3EC;--ink:#3A3A32;--soft:#6F675E;--card:#FFFDF9;--line:#EADFD3;--pink:#EBC9C3;--pink2:#F3E1DD;--pinkd:#B7746A;--sage:#56713F;--sage2:#EEF2E6;--felt:#2F7A4F;--felt2:#22603D;--wood:#8A5A34;--bad:#B0453C}
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#10130f);--ink:light-dark(#1b1e1a,#ecebe4);--soft:light-dark(#5d635a,#a9ada3);--card:light-dark(#fff,#1a1f1a);--line:light-dark(#e2ddd0,#2c332c);--felt:#0f4a38;--felt2:#0b3a2c;--gold:#e7c46a;--ok:#1f7a4a;--bad:#b3261e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:clip}
-h1,h2,.serif{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;margin:0;line-height:1.05}
-button{font:inherit;cursor:pointer;border:0}
-button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.btn{background:var(--sage);color:#fff;border-radius:16px;min-height:50px;padding:0 20px;font-weight:700;font-size:16px}
-.btn:disabled{opacity:.45;cursor:default}
-.ghost{background:var(--card);color:var(--ink);border:1px solid #D9CDBF;border-radius:14px;min-height:46px;padding:0 16px;font-weight:600}
-.pinkb{background:var(--pink);color:#5C3530;border-radius:14px;min-height:46px;padding:0 16px;font-weight:700}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
-.lbl{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--soft);text-transform:uppercase}
-.wrap{max-width:560px;margin:0 auto;padding:16px}
-input[type=text]{width:100%;height:52px;border-radius:14px;border:1px solid #D9CDBF;background:#fff;padding:0 14px;font-size:16px;color:var(--ink)}
-.row{display:flex;gap:10px;align-items:center}
-.col{display:flex;flex-direction:column;gap:12px}
-.muted{color:var(--soft);font-size:14px}
-.err{color:var(--bad);font-size:14px;min-height:20px}
-.pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
-.dot{width:8px;height:8px;border-radius:50%;background:#4E8A3E}
-.brand{display:flex;flex-direction:column;line-height:1}.brand b{font:italic 600 28px 'Cormorant Garamond',serif;color:var(--sage)}.brand small{font-size:9px;letter-spacing:.3em;color:var(--soft)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.lang{display:flex;gap:4px}.lang button{background:none;color:var(--soft);font-size:13px;font-weight:600;padding:6px 8px;border-radius:8px}.lang button.on{background:#fff;color:var(--ink)}
-.tile{display:inline-block;vertical-align:bottom;width:var(--tw,40px);aspect-ratio:3/4;border-radius:6px;background:#FFFDF6 center/cover no-repeat;box-shadow:0 2px 0 #C9B99F,0 3px 6px #0002;flex:none}
-.tile.sm{--tw:26px}.tile.xs{--tw:20px}
-.tile.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--pinkd),0 6px 10px #0003}
-.tile.back{background:linear-gradient(135deg,#7BA37E,#4F7F55);box-shadow:0 1px 0 #2d4f33}
-.hidden{display:none!important}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#3A3A32;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.vtag{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#FFFDF9f2;color:#3A3A32;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;box-shadow:0 4px 12px #0003;white-space:nowrap}
+</style>
+<style>
+.ls.vcard{background:linear-gradient(135deg,#16614a,#0b3a2c)!important;color:#fff;border:0;display:flex!important;flex-direction:row!important;align-items:center;gap:14px;min-height:120px;text-align:left}
+.ls.vcard span{display:flex;flex-direction:column;gap:4px}
+.vcard img{height:110px;margin:-8px 0 -18px}
+.vfilm{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 10px 30px #0003}
+.vfilm video{width:100%;height:100%;display:block;cursor:pointer}
+.vbig{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:0;background:#fffe;color:#0b3a2c;font-size:34px;box-shadow:0 6px 20px #0005;cursor:pointer;padding-left:6px}
+.vcap{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:88%;text-align:center;color:#fff;font-size:clamp(13px,2.3vw,21px);line-height:1.35;text-shadow:0 2px 6px #000,0 0 2px #000;pointer-events:none}
+.vcap.in{animation:vIn .35s ease-out}
+.ls.vcard .vthumb{height:auto;width:130px;border-radius:12px;margin:0;flex:none}
 
-/* ---- game table, same look as the main app ---- */
-.gtab3{position:relative;width:100%;margin:4px auto 0;aspect-ratio:1/1.02;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:". w ." "n c s" ". e .";gap:4px;padding:6% 3% 0}
-.gfloor{position:absolute;inset:3% 2% 0;border-radius:24px;transform:perspective(1000px) rotateX(12deg);transform-origin:50% 100%;background:radial-gradient(ellipse at 50% 35%,#2f7a4f,#1b5a39 55%,#123f28);box-shadow:inset 0 10px 34px #0006,inset 0 0 0 2px #0003,0 0 0 11px #A87449,0 0 0 13px #6E4523,0 22px 34px #5a3a1f59;z-index:0}
-.gwt{position:absolute;top:4%;left:50%;transform:translateX(-50%);display:flex;gap:2px}
-.gwl,.gwr{position:absolute;top:20%;display:flex;flex-direction:column;gap:2px}.gwl{left:3%}.gwr{right:3%}
-.gwt i,.gwl i,.gwr i{display:block;width:10px;height:13px;border-radius:3px;background:linear-gradient(#c6d6a7,#8fa96a);box-shadow:inset 0 -3px 0 #6c8750,0 2px 3px #0005}
-.gwl i,.gwr i{width:13px;height:9px}
-.gopp{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:5px}
-.go2{grid-area:w;justify-self:center;margin-top:28px}.go3{grid-area:n;align-self:center;margin-left:8px}.go1{grid-area:s;align-self:center;margin-right:8px}
-.gpill{display:flex;flex-direction:column;align-items:center;background:#FFFDF9f5;color:var(--ink);border-radius:40px;padding:6px 10px 8px;box-shadow:0 4px 12px #0003;font-size:11px;line-height:1.15;text-align:center}
-.gpill b{font-size:12px;white-space:nowrap}.gpill small{color:var(--soft);white-space:nowrap}
-.gpill.on{box-shadow:0 0 0 3px var(--pink),0 4px 14px #0004}
-.gback{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:70px;margin-top:3px}.gback i{width:6px;height:9px;border-radius:2px;background:#A9B98C;box-shadow:inset 0 -2px 0 #6f8552}
-.gexp{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.grp{display:inline-flex;gap:1px}
-.gcen{grid-area:c;align-self:center;position:relative;z-index:1;text-align:center;padding:4px}
-.glast{display:flex;justify-content:center;align-items:center;gap:6px;margin:2px 0 6px;filter:drop-shadow(0 0 10px #ffe9b0aa)}
-.glast small{color:#FFFDF9;font-size:11px;background:#0005;border-radius:999px;padding:1px 8px}
-.gpile{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
-.gw{display:inline-block;margin-top:6px;background:#0006;color:#fff;border-radius:999px;padding:2px 10px;font-size:11px}
-.gme{position:relative;margin-top:6px;background:linear-gradient(#b07d50,#7e512d);border-radius:20px;padding:12px 10px;box-shadow:inset 0 -8px 0 #5c3a1f,inset 0 2px 0 #c99a6c,0 12px 22px #5a3a1f40;color:#fbefe0}
-.gme.on{box-shadow:inset 0 -8px 0 #5c3a1f,inset 0 2px 0 #c99a6c,0 0 0 3px var(--pink),0 12px 22px #5a3a1f40}
-.gmetop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;font-size:13px;font-weight:600}
-.gsort{min-height:30px;padding:0 10px;font-size:12px;background:#0003;color:#fbefe0;border-radius:9px}
-.grack{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;background:linear-gradient(#6e4527,#5a381f);border-radius:12px;padding:12px 6px 10px;box-shadow:inset 0 4px 8px #0007}
-.grack button{background:none;padding:0;min-height:0;border-radius:8px;transition:transform .15s;position:relative}
-.grack button .tile{--tw:clamp(30px,6.9vw,46px)}
-.grack button.sel{transform:translateY(-10px)}.grack button.sel .tile{outline:3px solid var(--pink);border-radius:7px}
-.grack button.nw .tile{box-shadow:0 0 0 2px #ffe58a,0 0 10px #ffe58a}
-.grack button.sug::after{content:'';position:absolute;left:50%;bottom:-8px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:var(--pink)}
-.gmsg{color:#fff8ee;font-weight:500;margin:10px 4px 8px;font-size:15px;line-height:1.4;text-align:center;text-shadow:0 1px 2px #0005;min-height:1.4em}
-.gact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
-.gact .btn,.gact .ghost,.gact .pinkb{min-height:46px;padding:0 18px;font-size:16px;box-shadow:0 4px 10px #0004}
-.gact .ghost{background:#FFFDF9;border-color:#FFFDF9}
-.btn.mj{background:#B0453C}
-.pulse{animation:gP 1s ease-in-out infinite alternate}@keyframes gP{from{box-shadow:0 0 0 0 #ffe58a}to{box-shadow:0 0 0 5px #ffe58a}}
-.gtimer{flex-basis:100%;height:7px;border-radius:5px;background:#0003;overflow:hidden}.gtimer i{display:block;height:100%;background:#e7c46a;animation:gT linear forwards}@keyframes gT{from{width:100%}to{width:0}}
-.coach{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.coach h3{font:italic 600 22px 'Cormorant Garamond',serif;margin:0 0 6px}
-.tgt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}.tgt .grp{gap:1px}.tgt .miss{opacity:.3}
-.tgt b{font-size:15px;margin-right:4px}.tgt small{width:100%;color:var(--soft)}
-@media(max-width:400px){.go2{margin-top:22px}.gpill{padding:5px 7px 7px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.ls.vcard h3,.ls.vcard small{color:#fff!important;margin:0}
+.vwrap h2{font-size:28px;margin:4px 0 14px}
+.vk{color:var(--muted,#6b6b6b)}
+.vstage{position:relative;border-radius:22px;height:clamp(290px,62vw,420px);overflow:hidden;box-shadow:0 10px 30px #0003}
+.vpres{position:absolute;left:0;bottom:0;height:96%;max-width:48%;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 8px 14px #0005)}
+.vpres.in{animation:vIn .5s ease-out}
+@keyframes vIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.vpres{animation:vBob 4s ease-in-out infinite}
+.vpres.in{animation:vIn .5s ease-out,vBob 4s ease-in-out .5s infinite}
+@keyframes vBob{50%{transform:translateY(-4px)}}
+.vtable{position:absolute;right:3%;top:0;bottom:0;width:50%;display:flex;align-items:center;justify-content:center}
+.vtiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px;border-radius:16px;background:#fffc;min-height:40px}
+.vtiles:empty{display:none}
+.vtile{opacity:0;animation:vDrop .55s cubic-bezier(.2,1.4,.4,1) forwards}
+.vtile .tile.lg{--w:clamp(36px,7vw,74px)}
+@media(max-width:600px){.vpres{max-width:52%;height:92%}.vtable{width:46%;right:2%}.vtiles{gap:6px;padding:8px}}
+@keyframes vDrop{from{opacity:0;transform:translateY(-40px) rotate(-8deg)}to{opacity:1;transform:none}}
+.vsub{font-size:clamp(16px,2.4vw,20px);line-height:1.45;margin:16px 2px 8px;min-height:3.2em}
+.vsub.in{animation:vIn .4s ease-out}
+.vdots{display:flex;gap:6px;margin:6px 0 12px}
+.vdots i{width:22px;height:5px;border-radius:3px;background:#0002}
+.vdots i.past{background:#16614a88}.vdots i.on{background:#16614a}
+.vctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.vsnd{margin-left:auto}
+.vnote{font-size:13px;opacity:.7;margin-top:14px}
+.vbar{display:flex;align-items:center;gap:10px;margin:10px 2px 4px;font-size:13px;font-variant-numeric:tabular-nums}
+.vbar input{flex:1;accent-color:#16614a;height:30px}
+.vctl .ghost{margin-bottom:0}
+.vscn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 4px}
+.vscn span{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{min-height:36px;min-width:36px;padding:0 8px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.vchip.on{background:#16614a;color:#fff;border-color:#16614a}
+.vquiz{margin-top:22px}.vquiz .qzT{font-size:26px;margin-bottom:4px}
 </style>
 </head>
 <body>
-<div id="app"><div class="wrap"><p class="muted">Loading…</p></div></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js"></script>
+
+<style>
+header{background:radial-gradient(circle at 30% 0,#16614a,var(--felt) 55%,var(--felt2));color:#f3efe2;padding:18px 0 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(26px,5vw,40px)}
+.langs{display:flex;gap:4px;background:#0006;border-radius:14px;padding:4px}
+.langs button{background:none;color:#f3efe2;padding:0 12px;min-height:38px;font-weight:600}
+.langs button[aria-pressed=true]{background:var(--gold);color:#1b1e1a}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center;padding:18px 0 22px}
+.hero p{margin:6px 0 0;color:#d6dccf;max-width:44ch}
+.rack{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:14px;background:#5a3a1f;border-radius:14px;box-shadow:inset 0 -6px 0 #3e2712}
+.lvl{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.lvl b{font-size:28px;font-family:Marcellus,serif;color:var(--gold)}
+.bar{flex:1 1 160px;height:10px;background:#0006;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:6px}
+nav button{background:none;color:#cfd8cb;border-radius:12px 12px 0 0;padding:0 18px;font-weight:600;flex:none}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+</style>
+<header>
+  <img class="heroArt" src="hero.webp" alt="">
+  <div class="wrap">
+    <div class="top">
+      <h1 class="brand"><span>Sura</span><small>MAHJONG ACADEMY</small></h1>
+      <div class="langs" role="group" aria-label="Language">
+        <button data-l="en">EN</button><button data-l="es">ES</button><button data-l="ru">RU</button>
+      </div>
+    </div>
+    <div class="hero">
+      <div>
+        <p id="tag"></p>
+        <div class="lvl"><span id="lvlTxt"></span><b id="pts">0</b><div class="bar"><i id="barFill"></i></div><span id="nextTxt"></span></div>
+      </div>
+      <div class="rack" id="heroRack"></div>
+    </div>
+    <nav role="tablist" id="tabs"></nav>
+  </div>
+</header>
+
+<style>
+main{padding:24px 0 48px}
+.view{display:none}.view.on{display:block}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.ls{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:start;color:var(--ink);display:flex;flex-direction:column;gap:8px;min-height:120px}
+.ls h3{font-size:22px}.ls small{color:var(--soft)}
+.ls .st{font-weight:600;color:var(--ok)}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:760px}
+.lesson h2{font-size:clamp(26px,4vw,36px);margin-bottom:12px}
+.lesson ul{padding-inline-start:20px;margin:0 0 18px}.lesson li{margin:6px 0}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q p{font-weight:600;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opts button{background:var(--bg);color:var(--ink);text-align:start;border:1px solid var(--line)}
+.opts button.right{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opts button.wrong{background:var(--bad);color:#fff;border-color:var(--bad)}
+.ghost{background:none;color:var(--soft);border:1px solid var(--line);margin-bottom:14px}
+.fb{margin:8px 0 0;color:var(--soft)}
+</style>
+<main class="wrap">
+  <section class="view" id="v-lessons"></section>
+
+<style>
+.trainer{display:grid;gap:16px;max-width:760px}
+.ask{font-size:clamp(24px,4vw,32px);font-family:Marcellus,serif}
+.grid6{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px}
+.grid6 button{background:none;padding:6px;min-height:0;border-radius:12px;display:flex;justify-content:center}
+.grid6 button.right{background:#1f7a4a33}.grid6 button.wrong{background:#b3261e33}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:600}
+.toggle input{width:22px;height:22px;accent-color:var(--felt)}
+.btn{background:var(--felt);color:#fff;font-weight:600}
+.all{display:flex;flex-wrap:wrap;gap:14px 10px;margin-top:8px}.all .tile{--w:62px}
+.grp h3{font-size:20px;margin:18px 0 6px}
+</style>
+  <section class="view" id="v-tiles"></section>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td code{font-weight:700;font-size:15px;letter-spacing:.02em}
+.note{color:var(--soft);font-size:14px;margin-top:10px}
+</style>
+  <section class="view" id="v-card"></section>
+
+<style>
+.designs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.ds{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;color:var(--ink);text-align:start}
+.ds.sel{border-color:var(--felt)}
+.ds .mini{display:flex;gap:4px}
+.ds[disabled]{opacity:.55;cursor:not-allowed}
+.ds h3{font-size:20px}.ds small{color:var(--soft)}
+.mat{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:34px;box-shadow:inset 0 0 0 1px #0002}
+.ds:has(.mat span) .mat{filter:grayscale(.7) brightness(.85)}
+.buy{color:var(--felt);font-weight:600;text-decoration:underline;min-height:44px;display:flex;align-items:center}
+.table{border-radius:18px;padding:13%;box-shadow:inset 0 0 0 1px #0002;aspect-ratio:1;width:min(100%,560px);margin:0 auto;display:grid;place-items:center;background-size:cover!important;background-position:center!important}
+.heroMat{width:58px;height:58px;border-radius:10px;object-fit:cover;box-shadow:0 2px 6px #0006;margin-right:8px;align-self:center}
+.table .grid6{background:#fffd;border-radius:14px;padding:12px}
+</style>
+  <section class="view" id="v-designs"></section>
+  <section class="view" id="v-game"></section>
+</main>
+
+<style>
+.tile{--w:52px;width:var(--w);height:calc(var(--w)*1.36);background:var(--face);border:1px solid var(--edge);border-radius:7px;box-shadow:0 3px 0 var(--edge),0 4px 8px #0003;position:relative;display:grid;place-items:center;flex:none;color:var(--crack);overflow:hidden}
+.tile.sm{--w:40px}.tile.lg{--w:64px}
+.tile .lab{position:absolute;top:2px;inset-inline-start:3px;font:700 calc(var(--w)*.17)/1 Inter,sans-serif;color:#333;background:#fffc;border-radius:3px;padding:1px 2px}
+.tile svg{width:82%;height:82%}
+.cr{display:flex;flex-direction:column;align-items:center;line-height:1;font-family:"Noto Serif SC","Songti SC",serif}
+.cr .n{font-size:calc(var(--w)*.36);color:var(--dot)}.cr .w{font-size:calc(var(--w)*.42);color:var(--crack)}
+.big{font-family:"Noto Serif SC","Songti SC",serif;font-size:calc(var(--w)*.55);line-height:1}
+.wl{position:absolute;bottom:3px;inset-inline-end:4px;font:700 calc(var(--w)*.2)/1 Inter,sans-serif;color:var(--dot)}
+.jk{font:800 calc(var(--w)*.2)/1.05 Inter,sans-serif;color:var(--crack);text-align:center;letter-spacing:.04em}
+.jk span{display:block;font-size:calc(var(--w)*.42);color:var(--bam)}
+.tile.pic{background:none;border:0;box-shadow:none;height:auto;display:block;border-radius:8px}
+.tile .cap{display:block;text-align:center;font:600 12px/1.2 Inter,sans-serif;color:var(--ink);margin-top:6px;white-space:normal}
+.table .tile .cap{color:#1b1e1a}
+.tile.pic img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 3px #0003)}
+.soap{width:62%;height:70%;border:3px solid var(--dot);border-radius:4px;outline:1px solid var(--dot);outline-offset:-7px}
+</style>
+
+<script src="quiz.js"></script>
+<script src="game.js"></script>
+<script>if(new URLSearchParams(location.search).get('t'))location.replace('online.html'+location.search);</script>
+<script>
+{
+const THEMES={
+ classic:{lvl:1,face:'#fbf8ef',edge:'#d6ccb0',bam:'#1f7a4a',crack:'#b3261e',dot:'#1d4f91'},
+ fig:{lvl:2,face:'#f8f1f4',edge:'#cdb1c2',bam:'#4f6b3a',crack:'#7a2e5a',dot:'#5b3a6e'},
+ clematis:{lvl:3,face:'#f6f4fb',edge:'#c6bce2',bam:'#4c7a5a',crack:'#8a3fa0',dot:'#4a4fa8'},
+ rattan:{lvl:4,face:'#faf3e6',edge:'#d5b886',bam:'#6b7d3a',crack:'#9a4a1f',dot:'#7a5a2e'}
+};
+const PER_LVL=50;
+const SHOP='https://your-beauty-expert-2.myshopify.com';
+const MATS={classic:{lvl:1},hydrangea:{lvl:2,url:SHOP+'/collections/mahjong-mats'},tennis:{lvl:3,url:SHOP+'/products/tennis-mahjong-mat-green-check-country-club-mahjong-table-cover'},limoncello:{lvl:4,url:SHOP+'/products/yellow-lemon-mahjong-mat-limoncello-majolica-tile-mahjong-table-cover'},leopard:{lvl:5,url:SHOP+'/products/leopard-mahjong-mat-chic-animal-print-mahjong-table-cover'}};
+const matBg=k=>k==='classic'?'radial-gradient(circle at 30% 20%,#16614a,#0f4a38 60%,#0b3a2c)':`center/cover url(mats/${k}.webp)`;
+
+const T={
+ru:{tag:'Бесплатная школа американского маджонга. Короткие уроки, тренажёр фишек и учебная карта. Проходите уроки — получайте очки и открывайте новые коврики Sura.',lvl:'Уровень',next:n=>`до следующего: ${n}`,max:'все дизайны открыты',
+ tabs:['Уроки','Фишки','Карта','Столы','🀄 Игра','Зал'],lesson:'Урок',done:'пройден',todo:'не пройден',back:'← Все уроки',quiz:'Проверьте себя',right:'Верно! +10',wrong:'Неверно. Правильный ответ подсвечен.',already:'Уже засчитано',
+ find:'Найдите фишку:',labels:'Названия под фишками',nextT:'Следующая',plus:p=>`Верно! +${p}`,miss:'Не та. Попробуйте ещё.',bonus:'Без подписей — двойные очки',allT:'Все фишки набора',
+ g:{b:'Bams (бамбуки)',c:'Cracks (иероглифы)',d:'Dots (точки)',w:'Ветра',r:'Драконы',f:'Цветок и джокер'},
+ cardT:'Учебная карта',cardIntro:'Карта придумана для обучения. Официальная карта NMJL выходит каждую весну, её покупают отдельно.',cols:['№','Строка','Масти','Тип','Цена'],
+ rows:['2 и 4 одной масти, 6 и 8 другой','любые 3 числа подряд, одна масть','только ветра','нечётные, одна масть','2026 одной масти, 2222 и 6666 двух других','числа одной масти, без джокеров'],
+ cardNote:'X — можно забирать сбросы и выкладывать группы. C — рука скрытая, сброс только для маджонга.',
+ desT:'Игровые столы',desIntro:'С каждым уровнем открывается новый коврик Sura. Выбранный коврик становится столом в тренажёре.',open:'Выбран',pick:'Выбрать',lock:l=>`Откроется на уровне ${l}`,buy:'Купить этот коврик в SuraHome →',
+ tn:{classic:'Классический стол',hydrangea:'Hamptons Hydrangea',tennis:'Tennis Club',limoncello:'Limoncello Majolica',leopard:'Chic Leopard'}},
+en:{tag:'A free school of American mahjong. Short lessons, a tile trainer and a practice card. Finish lessons to earn points and unlock new Sura mats.',lvl:'Level',next:n=>`to next: ${n}`,max:'all designs unlocked',
+ tabs:['Lessons','Tiles','Card','Tables','🀄 Play','Hall'],lesson:'Lesson',done:'completed',todo:'not started',back:'← All lessons',quiz:'Check yourself',right:'Correct! +10',wrong:'Not quite. The right answer is highlighted.',already:'Already counted',
+ find:'Find the tile:',labels:'Names under tiles',nextT:'Next',plus:p=>`Correct! +${p}`,miss:'Not that one. Try again.',bonus:'No labels = double points',allT:'Every tile in the set',
+ g:{b:'Bams',c:'Cracks',d:'Dots',w:'Winds',r:'Dragons',f:'Flower and joker'},
+ cardT:'Practice card',cardIntro:'This card was made up for learning. The official NMJL card comes out every spring and is sold separately.',cols:['#','Hand','Suits','Type','Value'],
+ rows:['2s and 4s one suit, 6s and 8s another','any 3 consecutive numbers, one suit','winds only','odd numbers, one suit','2026 in one suit, 2222 and 6666 in the other two','numbers one suit, no jokers'],
+ cardNote:'X — you may call discards and expose groups. C — concealed hand, call a discard only for mahjong.',
+ desT:'Game tables',desIntro:'Each level unlocks a new Sura mat. The mat you pick becomes the table in the trainer.',open:'Selected',pick:'Choose',lock:l=>`Unlocks at level ${l}`,buy:'Buy this mat at SuraHome →',
+ tn:{classic:'Classic table',hydrangea:'Hamptons Hydrangea',tennis:'Tennis Club',limoncello:'Limoncello Majolica',leopard:'Chic Leopard'}},
+es:{tag:'Una escuela gratuita de mahjong americano. Lecciones cortas, un entrenador de fichas y una carta de práctica. Completa lecciones para ganar puntos y desbloquear nuevos tapetes Sura.',lvl:'Nivel',next:n=>`para el siguiente: ${n}`,max:'todos los diseños desbloqueados',
+ tabs:['Lecciones','Fichas','Carta','Mesas','🀄 Jugar','Salón'],lesson:'Lección',done:'completada',todo:'sin empezar',back:'← Todas las lecciones',quiz:'Ponte a prueba',right:'¡Correcto! +10',wrong:'No exactamente. La respuesta correcta está resaltada.',already:'Ya contado',
+ find:'Encuentra la ficha:',labels:'Nombres bajo las fichas',nextT:'Siguiente',plus:p=>`¡Correcto! +${p}`,miss:'Esa no. Inténtalo otra vez.',bonus:'Sin etiquetas = puntos dobles',allT:'Todas las fichas del juego',
+ g:{b:'Bams (bambúes)',c:'Cracks (caracteres)',d:'Dots (círculos)',w:'Vientos',r:'Dragones',f:'Flor y comodín'},
+ cardT:'Carta de práctica',cardIntro:'Esta carta es inventada para aprender. La carta oficial de la NMJL sale cada primavera y se vende aparte.',cols:['#','Mano','Palos','Tipo','Valor'],
+ rows:['2 y 4 de un palo, 6 y 8 de otro','3 números seguidos cualesquiera, un palo','solo vientos','impares, un palo','2026 de un palo, 2222 y 6666 de los otros dos','números de un palo, sin comodines'],
+ cardNote:'X — puedes reclamar descartes y exponer grupos. C — mano oculta, descarte solo para mahjong.',
+ desT:'Mesas de juego',desIntro:'Cada nivel desbloquea un nuevo tapete Sura. El tapete elegido se convierte en la mesa del entrenador.',open:'Elegido',pick:'Elegir',lock:l=>`Se desbloquea en el nivel ${l}`,buy:'Comprar este tapete en SuraHome →',
+ tn:{classic:'Mesa clásica',hydrangea:'Hamptons Hydrangea',tennis:'Tennis Club',limoncello:'Limoncello Majolica',leopard:'Chic Leopard'}}
+};
+
+const L=(ru,en,es)=>({ru,en,es});
+// ===== Video lesson: History of Mahjong =====
+const VID_UI={
+ ru:{card:'🎬 Видеоурок',title:'История маджонга',play:'▶ Смотреть',pause:'❚❚ Пауза',again:'↺ Сначала',next:'Дальше ›',prev:'‹ Назад',sound:'Звук',close:'← Все уроки',done:'Урок просмотрен! +20',subs:'Субтитры',mat:'Коврики с местами игроков — в магазине SuraHome →',voiceNote:''},
+ en:{card:'🎬 Video lesson',title:'The History of Mahjong',play:'▶ Watch',pause:'❚❚ Pause',again:'↺ Restart',next:'Next ›',prev:'‹ Back',sound:'Sound',close:'← All lessons',done:'Lesson watched! +20',subs:'Subtitles',mat:'Mats with seat markers at SuraHome →',voiceNote:''},
+ es:{card:'🎬 Videolección',title:'La historia del mahjong',play:'▶ Ver',pause:'❚❚ Pausa',again:'↺ Reiniciar',next:'Siguiente ›',prev:'‹ Atrás',sound:'Sonido',close:'← Todas las lecciones',done:'¡Lección vista! +20',subs:'Subtítulos',mat:'Tapetes con los puestos marcados en SuraHome →',voiceNote:''}
+};
+const CUES_H=[{"t": {"ru": 0.6, "en": 0.6, "es": 0.6}, "ru": "Привет! Я твой гид в мире маджонга. Давай перенесёмся в Китай, в девятнадцатый век. Здесь, недалеко от Шанхая, родилась игра маджонг. В неё играли в чайных домах, за неспешной беседой.", "en": "Hi! I'm your guide to the world of mahjong. Let's travel back to nineteenth-century China. Here, near Shanghai, the game of mahjong was born. People played it in tea houses, over long, friendly conversations.", "es": "¡Hola! Soy tu guía en el mundo del mahjong. Viajemos a la China del siglo diecinueve. Aquí, cerca de Shanghái, nació el mahjong. Se jugaba en las casas de té, entre charlas tranquilas."}, {"t": {"ru": 14.08, "en": 17.07, "es": 13.92}, "ru": "По одной из версий, название означает «воробей»: когда фишки перемешивают, их стук похож на щебет птиц.", "en": "One story says the name means \"sparrow\": when the tiles are shuffled, their clatter sounds like chirping birds.", "es": "Una historia dice que el nombre significa \"gorrión\": al mezclar las fichas, su sonido recuerda al canto de los pájaros."}, {"t": {"ru": 21.61, "en": 25.04, "es": 22.33}, "ru": "В двадцатых годах прошлого века американец Джозеф Бабкок, работавший в Китае, увёз маджонг в Америку. Он упростил правила и выпустил свою книгу.", "en": "In the 1920s, Joseph Babcock, an American working in China, took mahjong home to America. He simplified the rules and published his own rule book.", "es": "En los años veinte, Joseph Babcock, un estadounidense que trabajaba en China, llevó el mahjong a Estados Unidos. Simplificó las reglas y publicó su propio libro."}, {"t": {"ru": 31.8, "en": 36.55, "es": 33.12}, "ru": "И Америка влюбилась! Маджонг стал модой по всей стране: в него играли дома, с друзьями и на вечеринках.", "en": "And America fell in love! Mahjong became a national craze, played at home, with friends and at parties.", "es": "¡Y Estados Unidos se enamoró! El mahjong se puso de moda en todo el país: se jugaba en casa, con amigos y en fiestas."}, {"t": {"ru": 39.99, "en": 45.72, "es": 42.32}, "ru": "В тысяча девятьсот тридцать седьмом году в Нью-Йорке группа женщин основала Национальную лигу маджонга и создала американские правила.", "en": "In 1937, a group of women in New York founded the National Mah Jongg League and created the American rules.", "es": "En 1937, un grupo de mujeres en Nueva York fundó la Liga Nacional de Mahjong y creó las reglas americanas."}, {"t": {"ru": 48.77, "en": 54.44, "es": 51.3}, "ru": "В американском маджонге есть джокеры и цветы, а карта выигрышных комбинаций меняется каждый год.", "en": "American mahjong has jokers and flowers, and the card of winning hands changes every year.", "es": "El mahjong americano tiene comodines y flores, y la carta de manos ganadoras cambia cada año."}, {"t": {"ru": 55.74, "en": 61.82, "es": 58.4}, "ru": "Сегодня в маджонг играют подруги, клубы и целые турниры по всей Америке.", "en": "Today, friends, clubs and whole tournaments play mahjong all across America.", "es": "Hoy juegan al mahjong amigas, clubes y torneos enteros en todo Estados Unidos."}, {"t": {"ru": 61.98, "en": 68.64, "es": 64.89}, "ru": "А теперь твоя очередь! Я научу тебя шаг за шагом. Поехали!", "en": "Now it's your turn! I'll teach you step by step. Let's go!", "es": "¡Ahora te toca a ti! Te enseñaré paso a paso. ¡Vamos!"}];
+const CUES_T=[{"t": {"ru": 0.6, "en": 0.6, "es": 0.6}, "ru": "Давай познакомимся с фишками. В наборе американского маджонга сто пятьдесят две фишки. Сначала идут три масти: в каждой номиналы от одного до девяти, и каждой фишки по четыре штуки.", "en": "Let's meet the tiles. An American mahjong set has one hundred fifty-two tiles. First come three suits: each one numbered from one to nine, with four of every tile.", "es": "Conozcamos las fichas. Un juego de mahjong americano tiene ciento cincuenta y dos fichas. Primero vienen tres palos: cada uno va del uno al nueve, y hay cuatro de cada ficha."}, {"t": {"ru": 13.17, "en": 14.17, "es": 14.2}, "ru": "Первая масть — бамбуки, по-английски Bams. На них нарисованы палочки бамбука. А на единице вместо палочки сидит птичка!", "en": "The first suit is Bams. They show sticks of bamboo. And on the One Bam, instead of a stick, there's a little bird!", "es": "El primer palo son los Bambús, en inglés Bams. Muestran palitos de bambú. ¡Y en el Uno de Bambú, en lugar de un palito, hay un pajarito!"}, {"t": {"ru": 22.41, "en": 23.52, "es": 25.07}, "ru": "Вторая масть — иероглифы, по-английски Cracks. Сверху китайская цифра, а под ней красный знак «вань». Не переживай: в углу всегда есть подсказка — обычная цифра.", "en": "The second suit is Cracks. On top there's a Chinese number, and below it a red character, wan. Don't worry: there's always a regular number in the corner.", "es": "El segundo palo son los Caracteres, en inglés Cracks. Arriba hay un número chino y debajo un carácter rojo, wan. Tranquila: en la esquina siempre hay un número normal."}, {"t": {"ru": 34.43, "en": 35.72, "es": 38.89}, "ru": "Третья масть — круги, по-английски Dots. Тут всё просто: сколько кружочков, такая и фишка.", "en": "The third suit is Dots. This one is easy: count the circles, and you know the tile.", "es": "El tercer palo son los Círculos, en inglés Dots. Es muy fácil: cuenta los círculos y sabrás qué ficha es."}, {"t": {"ru": 41.8, "en": 42.81, "es": 47.87}, "ru": "Теперь ветра: Север, Восток, Запад и Юг. По-английски North, East, West и South. Каждого ветра по четыре фишки.", "en": "Next, the Winds: North, East, West and South. There are four of each wind.", "es": "Ahora los Vientos: Norte, Este, Oeste y Sur. En inglés North, East, West y South. Hay cuatro de cada viento."}, {"t": {"ru": 52.25, "en": 50.93, "es": 59.33}, "ru": "А вот и драконы! У каждого дракона своя масть. Красный дракон дружит с иероглифами, зелёный — с бамбуками, а белый, его называют Soap, — с кругами. На карте белый дракон может означать ещё и ноль.", "en": "And here come the Dragons! Each dragon has its own suit. The Red Dragon goes with Cracks, the Green Dragon with Bams, and the White Dragon, called Soap, goes with Dots. On the card, Soap can also stand for zero.", "es": "¡Y aquí llegan los Dragones! Cada dragón tiene su propio palo. El Dragón Rojo va con los Caracteres, el Verde con los Bambús, y el Blanco, llamado Soap, va con los Círculos. En la carta, Soap también puede ser un cero."}, {"t": {"ru": 66.79, "en": 67.84, "es": 75.98}, "ru": "И самые особенные фишки: восемь цветов и восемь джокеров. Джокер заменяет любую фишку, но только в группе из трёх и больше одинаковых фишек.", "en": "And the most special tiles: eight Flowers and eight Jokers. A Joker can replace any tile, but only in a group of three or more identical tiles.", "es": "Y las fichas más especiales: ocho Flores y ocho Comodines. El Comodín sustituye cualquier ficha, pero solo en un grupo de tres o más fichas iguales."}, {"t": {"ru": 77.65, "en": 79.84, "es": 87.96}, "ru": "Вот и все фишки! Теперь ты их знаешь. Переходи к тренажёру и попробуй найти каждую!", "en": "That's all the tiles! Now you know them. Go to the trainer and try to find each one!", "es": "¡Esas son todas las fichas! Ahora ya las conoces. ¡Ve al entrenador e intenta encontrar cada una!"}];
+const CUES_C=[{"t": {"ru": 0.6, "en": 0.6, "es": 0.6}, "ru": "Теперь научимся читать карту. Каждый год Национальная лига маджонга выпускает новую карту, и на ней собраны все выигрышные комбинации этого года.", "en": "Now let's learn to read the card. Every year the National Mah Jongg League releases a new card with all the winning hands for that year.", "es": "Ahora aprendamos a leer la carta. Cada año la Liga Nacional de Mahjong publica una carta nueva con todas las manos ganadoras de ese año."}, {"t": {"ru": 11.43, "en": 9.89, "es": 11.0}, "ru": "Каждая строка карты — это одна рука из четырнадцати фишек. Посмотри, например, вот на эту строку.", "en": "Each line on the card is one hand of fourteen tiles. For example, look at this line.", "es": "Cada línea de la carta es una mano de catorce fichas. Por ejemplo, mira esta línea."}, {"t": {"ru": 18.56, "en": 16.89, "es": 17.57}, "ru": "Буква F — это цветок. Цифры — номиналы фишек. Здесь два цветка и по три двойки, четвёрки, шестёрки и восьмёрки. Всего четырнадцать.", "en": "The letter F means Flower. Numbers are the tile numbers. Here we have two Flowers and three each of Twos, Fours, Sixes and Eights. Fourteen in total.", "es": "La letra F significa Flor. Los números son los valores de las fichas. Aquí hay dos Flores y tres de cada: doses, cuatros, seises y ochos. Catorce en total."}, {"t": {"ru": 29.95, "en": 30.22, "es": 32.05}, "ru": "Обрати внимание на цвет. Цвет не означает конкретную масть: зелёные цифры — не обязательно бамбуки. Один цвет — одна масть, разные цвета — разные масти, а какие именно, выбираешь ты.", "en": "Pay attention to the colors. A color isn't a specific suit: green numbers don't have to be Bams. Same color means same suit, different colors mean different suits, and you choose which.", "es": "Fíjate en los colores. Un color no es un palo concreto: los números verdes no tienen que ser Bambús. Mismo color, mismo palo; colores distintos, palos distintos, y tú eliges cuáles."}, {"t": {"ru": 44.11, "en": 44.54, "es": 46.24}, "ru": "Буква D на карте — это дракон. N, E, W и S — ветра. А ноль — это белый дракон, Soap.", "en": "The letter D means Dragon. N, E, W and S are the Winds. And zero is the White Dragon, Soap.", "es": "La letra D significa Dragón. N, E, W y S son los Vientos. Y el cero es el Dragón Blanco, Soap."}, {"t": {"ru": 53.99, "en": 55.03, "es": 57.1}, "ru": "В конце строки стоит буква. X — можно открывать группы, забирая чужие сбросы. C — рука закрытая: всё берёшь из стены, кроме последней фишки. А число — это очки за руку.", "en": "At the end of each line there's a letter. X means you may expose groups by calling discards. C means the hand is concealed: you draw everything from the wall except the last tile. The number is how many points the hand is worth.", "es": "Al final de cada línea hay una letra. X significa que puedes exponer grupos tomando descartes. C significa mano cerrada: todo sale de la pared, menos la última ficha. Y el número son los puntos de la mano."}, {"t": {"ru": 67.33, "en": 71.14, "es": 73.04}, "ru": "Выбирай руку, к которой подходят твои фишки, и собирай её! А потренироваться можно во вкладке «Карта».", "en": "Choose a hand that fits your tiles and build it! You can practice in the Card tab.", "es": "¡Elige una mano que encaje con tus fichas y ármala! Puedes practicar en la pestaña Carta."}];
+const CUES_R=[{"t": {"ru": 0.6, "en": 0.6, "es": 0.6}, "ru": "Перед началом игры игроки обмениваются фишками. Этот обмен называется Чарльстон. Он помогает избавиться от ненужных фишек и подобрать нужные.", "en": "Before the game starts, players trade tiles. This exchange is called the Charleston. It helps you get rid of tiles you don't need and pick up ones you do.", "es": "Antes de empezar, los jugadores intercambian fichas. Este intercambio se llama Charleston. Te ayuda a deshacerte de las fichas que no necesitas y conseguir las que sí."}, {"t": {"ru": 10.9, "en": 11.59, "es": 12.47}, "ru": "У каждого игрока тринадцать фишек, а у Востока — четырнадцать. Посмотри на карту, выбери руку и отложи три фишки, которые тебе не нужны.", "en": "Every player has thirteen tiles, and East has fourteen. Look at the card, choose a hand, and set aside three tiles you don't need.", "es": "Cada jugador tiene trece fichas, y el Este tiene catorce. Mira la carta, elige una mano y aparta tres fichas que no necesitas."}, {"t": {"ru": 20.87, "en": 21.92, "es": 23.11}, "ru": "Первый Чарльстон обязателен. Сначала все передают по три фишки лицом вниз игроку справа.", "en": "The first Charleston is required. First, everyone passes three tiles face down to the player on the right.", "es": "El primer Charleston es obligatorio. Primero, todos pasan tres fichas boca abajo al jugador de la derecha."}, {"t": {"ru": 28.03, "en": 30.26, "es": 31.24}, "ru": "Затем — игроку напротив, и наконец — игроку слева. На этой последней передаче можно отдать дальше одну, две или три пришедшие фишки, даже не глядя на них.", "en": "Then to the player across, and finally to the player on the left. On this last pass, you may pass along one, two or three tiles you just received, without even looking at them.", "es": "Luego al jugador de enfrente, y por último al de la izquierda. En este último pase puedes pasar una, dos o tres de las fichas que acabas de recibir, sin siquiera mirarlas."}, {"t": {"ru": 39.56, "en": 42.91, "es": 43.84}, "ru": "Если все согласны, проводят второй Чарльстон, в обратном порядке: влево, напротив и вправо. Любой игрок может от него отказаться.", "en": "If everyone agrees, there's a second Charleston in the opposite order: left, across, and right. Any player can decline it.", "es": "Si todos están de acuerdo, se hace un segundo Charleston en orden inverso: izquierda, enfrente y derecha. Cualquier jugador puede rechazarlo."}, {"t": {"ru": 49.53, "en": 52.43, "es": 54.5}, "ru": "В конце можно сделать вежливую передачу с игроком напротив: от нуля до трёх фишек. Если вы предложили разное количество, берут меньшее.", "en": "At the end, you may make a courtesy pass with the player across: zero to three tiles. If you offer different numbers, you go with the smaller one.", "es": "Al final puedes hacer un pase de cortesía con el jugador de enfrente: de cero a tres fichas. Si ofrecen cantidades distintas, se toma la menor."}, {"t": {"ru": 59.26, "en": 62.79, "es": 64.8}, "ru": "И главное правило: джокеры передавать нельзя! Никогда, ни в одной передаче.", "en": "And the most important rule: jokers can never be passed! Not in any pass.", "es": "Y la regla más importante: ¡los comodines nunca se pasan! En ningún pase."}, {"t": {"ru": 66.1, "en": 70.0, "es": 71.97}, "ru": "Чарльстон закончен! Восток сбрасывает первую фишку, и игра начинается.", "en": "The Charleston is over! East discards the first tile, and the game begins.", "es": "¡El Charleston terminó! El Este descarta la primera ficha y empieza el juego."}];
+const CUES_C1=[{"t": {"ru": 0.6, "en": 0.6, "es": 0.6}, "ru": "Чарльстон — это обмен фишками перед началом игры. Он помогает избавиться от ненужных фишек и получить нужные.", "en": "The Charleston is a tile exchange before the game starts. It helps you get rid of tiles you don't need and get ones you do.", "es": "El Charleston es un intercambio de fichas antes de empezar el juego. Te ayuda a deshacerte de las fichas que no necesitas y conseguir las que sí."}, {"t": {"ru": 8.97, "en": 9.01, "es": 11.94}, "ru": "Сначала — кто такой Восток. Это игрок, который раздаёт фишки. У Востока четырнадцать фишек, а у остальных — по тринадцать. После Чарльстона именно Восток первым сбросит фишку.", "en": "First, who is East? East is the player who deals the tiles. East has fourteen tiles, and everyone else has thirteen. After the Charleston, East is the one who discards first.", "es": "Primero, ¿quién es el Este? Es el jugador que reparte las fichas. El Este tiene catorce fichas y los demás, trece. Después del Charleston, el Este es quien descarta primero."}, {"t": {"ru": 22.23, "en": 23.19, "es": 24.11}, "ru": "Игроки сидят в таком порядке: Восток, справа от него — Юг, напротив — Запад, слева — Север. Это не как на компасе, поэтому запомни: Восток, Юг, Запад, Север — против часовой стрелки. Удобнее всего, когда места отмечены прямо на коврике, как на наших ковриках SuraHome.", "en": "Players sit in this order: East, then South on East's right, West across, and North on the left. It's not like a compass, so remember: East, South, West, North, counterclockwise. It's easiest when the seats are marked right on the mat, like on our SuraHome mats.", "es": "Los jugadores se sientan en este orden: el Este; a su derecha, el Sur; enfrente, el Oeste; y a la izquierda, el Norte. No es como en una brújula, así que recuerda: Este, Sur, Oeste, Norte, en sentido contrario a las agujas del reloj. Lo más cómodo es que los puestos estén marcados en el tapete, como en nuestros tapetes SuraHome."}, {"t": {"ru": 43.23, "en": 43.13, "es": 46.97}, "ru": "Посмотри на карту, выбери руку, которую будешь собирать, и найди три фишки, которые тебе не нужны. Положи их перед собой лицом вниз.", "en": "Look at the card, choose the hand you'll build, and find three tiles you don't need. Place them in front of you, face down.", "es": "Mira la carta, elige la mano que vas a armar y busca tres fichas que no necesitas. Ponlas delante de ti, boca abajo."}, {"t": {"ru": 52.81, "en": 51.96, "es": 55.76}, "ru": "Важно: в Чарльстоне никто не начинает первым. Все четверо передают фишки одновременно. И правило: сначала отдай свои три фишки, а потом бери те, что пришли к тебе.", "en": "Important: in the Charleston, nobody goes first. All four players pass at the same time. And the rule is: first pass your three tiles, then pick up the ones passed to you.", "es": "Importante: en el Charleston nadie empieza primero. Los cuatro pasan sus fichas a la vez. Y la regla es: primero pasa tus tres fichas y luego recoge las que te pasaron."}, {"t": {"ru": 65.55, "en": 65.23, "es": 68.17}, "ru": "Передача первая — вправо. Каждый отдаёт три фишки игроку справа.", "en": "Pass one: to the right. Everyone gives three tiles to the player on their right.", "es": "Primer pase: a la derecha. Cada uno da tres fichas al jugador de su derecha."}, {"t": {"ru": 71.61, "en": 71.99, "es": 74.59}, "ru": "Передача вторая — напротив. Снова по три фишки, игроку напротив.", "en": "Pass two: across. Again, three tiles, to the player across from you.", "es": "Segundo pase: enfrente. Otra vez tres fichas, al jugador de enfrente."}, {"t": {"ru": 77.64, "en": 78.79, "es": 81.01}, "ru": "Передача третья — влево. Три фишки игроку слева. Первый Чарльстон закончен.", "en": "Pass three: to the left. Three tiles to the player on your left. The first Charleston is done.", "es": "Tercer pase: a la izquierda. Tres fichas al jugador de tu izquierda. El primer Charleston ha terminado."}, {"t": {"ru": 84.83, "en": 87.01, "es": 88.94}, "ru": "На этой последней передаче влево можно передать вслепую. Например, у тебя осталась только одна ненужная фишка — Север. Положи Север и добавь к нему две фишки, которые только что пришли к тебе, не переворачивая их. Получилось три — их и передай. Передаётся всегда ровно три фишки.", "en": "On this last pass to the left, you may do a blind pass. Say you have only one tile you don't need: North. Put down North and add two of the tiles that were just passed to you, without turning them over. That makes three, so pass them on. You always pass exactly three tiles.", "es": "En este último pase a la izquierda puedes pasar a ciegas. Por ejemplo, solo te queda una ficha que no necesitas: el Norte. Pon el Norte y añade dos de las fichas que te acaban de pasar, sin darles la vuelta. Ya son tres: pásalas. Siempre se pasan exactamente tres fichas."}, {"t": {"ru": 104.67, "en": 107.98, "es": 107.1}, "ru": "И помни: джокеры передавать нельзя. Никогда, ни в одной передаче.", "en": "And remember: jokers can never be passed. Never, in any pass.", "es": "Y recuerda: los comodines nunca se pasan. Nunca, en ningún pase."}, {"t": {"ru": 110.87, "en": 113.62, "es": 113.73}, "ru": "Это был обязательный, первый Чарльстон. Во второй части узнаем, что бывает дальше.", "en": "That was the first, required Charleston. In part two, we'll see what comes next.", "es": "Ese fue el primer Charleston, el obligatorio. En la segunda parte veremos qué viene después."}];
+const CUES_C2=[{"t": {"ru": 0.6, "en": 0.6, "es": 0.6}, "ru": "После первого Чарльстона может быть второй. Но только если согласны все четверо. Если хоть один игрок говорит «стоп», второй Чарльстон не проводят и сразу переходят к вежливой передаче.", "en": "After the first Charleston, there may be a second one. But only if all four players agree. If even one player says stop, there's no second Charleston, and you go straight to the courtesy pass.", "es": "Después del primer Charleston puede haber un segundo. Pero solo si los cuatro están de acuerdo. Si aunque sea un jugador dice «alto», no hay segundo Charleston y se pasa directamente al pase de cortesía."}, {"t": {"ru": 13.2, "en": 14.61, "es": 15.33}, "ru": "Второй Чарльстон идёт в обратном порядке. Передача первая — влево.", "en": "The second Charleston goes in the opposite order. Pass one: to the left.", "es": "El segundo Charleston va en orden inverso. Primer pase: a la izquierda."}, {"t": {"ru": 19.23, "en": 20.93, "es": 21.78}, "ru": "Передача вторая — напротив.", "en": "Pass two: across.", "es": "Segundo pase: enfrente."}, {"t": {"ru": 22.8, "en": 24.5, "es": 25.32}, "ru": "И третья — вправо. На этой последней передаче тоже можно передать вслепую.", "en": "And pass three: to the right. On this last pass, you may also do a blind pass.", "es": "Y el tercero: a la derecha. En este último pase también puedes pasar a ciegas."}, {"t": {"ru": 29.23, "en": 32.11, "es": 32.23}, "ru": "В конце — вежливая передача, только с игроком напротив. Она по желанию: если игрок напротив не хочет, её не делают. Можно отдать от нуля до трёх фишек. Например, ты предлагаешь две, а подруга — одну. Берёте меньшее: меняетесь одной фишкой.", "en": "At the end comes the courtesy pass, only with the player across. It's optional: if the player across doesn't want it, it doesn't happen. You can pass zero to three tiles. For example, you offer two and your friend offers one. Go with the smaller number: you swap one tile.", "es": "Al final viene el pase de cortesía, solo con el jugador de enfrente. Es opcional: si el jugador de enfrente no quiere, no se hace. Se pueden pasar de cero a tres fichas. Por ejemplo, tú ofreces dos y tu amiga una. Se toma la menor: intercambian una ficha."}, {"t": {"ru": 46.63, "en": 52.85, "es": 52.24}, "ru": "Запомни порядок. Первый Чарльстон: вправо, напротив, влево. Второй: влево, напротив, вправо. Потом вежливая передача.", "en": "Remember the order. First Charleston: right, across, left. Second: left, across, right. Then the courtesy pass.", "es": "Recuerda el orden. Primer Charleston: derecha, enfrente, izquierda. Segundo: izquierda, enfrente, derecha. Luego el pase de cortesía."}, {"t": {"ru": 56.72, "en": 62.47, "es": 63.32}, "ru": "Чарльстон закончен! Восток сбрасывает первую фишку, и игра начинается.", "en": "The Charleston is over! East discards the first tile, and the game begins.", "es": "¡El Charleston terminó! El Este descarta la primera ficha y empieza el juego."}];
+const CUES_P=[{"t": {"ru": 0.6, "en": 0.6, "es": 0.6}, "ru": "Чарльстон закончен — начинается игра. Разберём её шаг за шагом.", "en": "The Charleston is over, and the game begins. Let's go through it step by step.", "es": "El Charleston terminó y empieza el juego. Veámoslo paso a paso."}, {"t": {"ru": 7.07, "en": 7.2, "es": 6.45}, "ru": "Первым ходит Восток: у него четырнадцать фишек, и он сразу сбрасывает одну. Дальше ход переходит вправо: к Югу, потом к Западу и к Северу.", "en": "East goes first: East has fourteen tiles and starts by discarding one. Then play moves to the right: to South, then West, then North.", "es": "El Este juega primero: tiene catorce fichas y empieza descartando una. Luego el turno pasa a la derecha: al Sur, después al Oeste y al Norte."}, {"t": {"ru": 18.12, "en": 19.16, "es": 17.5}, "ru": "Каждый ход простой: возьми одну фишку из стены, а потом сбрось одну ненужную и назови её вслух. На стойке у тебя снова тринадцать фишек.", "en": "Each turn is simple: take one tile from the wall, then discard one you don't need and say its name out loud. You're back to thirteen tiles on your rack.", "es": "Cada turno es sencillo: toma una ficha de la pared, luego descarta una que no necesites y di su nombre en voz alta. Vuelves a tener trece fichas en tu atril."}, {"t": {"ru": 28.41, "en": 30.25, "es": 28.44}, "ru": "Если кто-то сбросил фишку, которая нужна тебе для группы из трёх и больше, скажи «Колл!» и забери её. Выложи эту группу открыто на стойку и сбрось одну фишку. В закрытой руке, с буквой C, брать сброс можно только для маджонга.", "en": "If someone discards a tile you need for a group of three or more, say \"Call!\" and take it. Put that group face up on your rack, then discard one tile. In a concealed hand, marked C, you may only take a discard for Mahjong.", "es": "Si alguien descarta una ficha que necesitas para un grupo de tres o más, di «¡Call!» y tómala. Pon ese grupo boca arriba en tu atril y descarta una ficha. En una mano cerrada, marcada con C, solo puedes tomar un descarte para Mahjong."}, {"t": {"ru": 45.02, "en": 47.6, "es": 44.1}, "ru": "Забрать сброс можно, только пока следующий игрок не взял фишку из стены и не поставил её на стойку. После этого сброс уже «мёртвый».", "en": "You can only take a discard until the next player has drawn a tile from the wall and placed it on their rack. After that, the discard is dead.", "es": "Solo puedes tomar un descarte hasta que el siguiente jugador saca una ficha de la pared y la pone en su atril. Después, el descarte está muerto."}, {"t": {"ru": 54.59, "en": 57.27, "es": 53.38}, "ru": "Если сброс хотят двое, маджонг важнее, чем группа. А если оба хотят одного и того же, забирает тот, чья очередь ближе.", "en": "If two players want the same discard, Mahjong beats an exposure. And if both want it for the same thing, the player next in turn gets it.", "es": "Si dos jugadores quieren el mismo descarte, el Mahjong gana a un grupo. Y si los dos lo quieren para lo mismo, se lo lleva quien tiene el turno más cerca."}, {"t": {"ru": 64.09, "en": 67.38, "es": 63.18}, "ru": "Обмен джокера: если у кого-то на столе открыта группа с джокером, а у тебя есть настоящая фишка, в свой ход положи её туда и забери джокер.", "en": "Joker exchange: if someone has an exposed group with a joker, and you have the real tile, on your turn put it there and take the joker.", "es": "Cambio de comodín: si alguien tiene un grupo expuesto con un comodín y tú tienes la ficha real, en tu turno ponla ahí y llévate el comodín."}, {"t": {"ru": 74.49, "en": 77.69, "es": 72.64}, "ru": "Собрала все четырнадцать фишек по строке карты? Скажи «Маджонг!» и открой всю руку.", "en": "Got all fourteen tiles matching a line on the card? Say \"Mahjong!\" and show your whole hand.", "es": "¿Tienes las catorce fichas de una línea de la carta? Di «¡Mahjong!» y muestra toda tu mano."}, {"t": {"ru": 81.4, "en": 84.87, "es": 79.48}, "ru": "Очки берутся с карты. Если ты выиграла на чужом сбросе, тот, кто сбросил, платит вдвое, а остальные — обычную цену.", "en": "Points come from the card. If you win on someone's discard, the player who discarded pays double, and the others pay the regular value.", "es": "Los puntos salen de la carta. Si ganas con el descarte de alguien, quien descartó paga el doble y los demás pagan el valor normal."}, {"t": {"ru": 90.74, "en": 94.62, "es": 88.23}, "ru": "Если последнюю фишку ты взяла сама из стены, все платят вдвое. А если в руке нет ни одного джокера, сумма ещё удваивается.", "en": "If you drew the last tile yourself from the wall, everyone pays double. And if your hand has no jokers at all, the amount doubles again.", "es": "Si sacaste tú misma la última ficha de la pared, todos pagan el doble. Y si tu mano no tiene ningún comodín, la cantidad se duplica otra vez."}, {"t": {"ru": 100.42, "en": 104.32, "es": 97.72}, "ru": "Если фишки в стене закончились, а маджонга нет, — это ничья. Фишки перемешивают и играют заново.", "en": "If the wall runs out and nobody has Mahjong, it's a wall game: no winner. The tiles are shuffled, and you play again.", "es": "Si se acaban las fichas de la pared y nadie tiene Mahjong, es un empate. Se mezclan las fichas y se juega otra vez."}, {"t": {"ru": 108.25, "en": 113.3, "es": 105.44}, "ru": "Вот и всё! Теперь ты знаешь, как играть в американский маджонг. Удачи за столом!", "en": "That's it! Now you know how to play American mahjong. Good luck at the table!", "es": "¡Eso es todo! Ahora sabes jugar al mahjong americano. ¡Buena suerte en la mesa!"}];
+const FILMS=[{id:'vHist',src:'history',thumb:'film/thumb.webp',cues:CUES_H,t:{ru:'История маджонга',en:'The History of Mahjong',es:'La historia del mahjong'}},
+ {id:'vTiles',src:'tiles',thumb:'film/thumb_tiles.webp',cues:CUES_T,t:{ru:'Знакомство с фишками',en:'Meet the Tiles',es:'Conoce las fichas'}},
+ {id:'vCard',src:'card',thumb:'film/thumb_card.webp',cues:CUES_C,t:{ru:'Как читать карту',en:'How to Read the Card',es:'Cómo leer la carta'}},
+ {id:'vCharl1',src:'charl1',thumb:'film/thumb_charl1.webp',shop:1,cues:CUES_C1,t:{ru:'Чарльстон. Часть 1',en:'The Charleston, Part 1',es:'El Charleston, parte 1'}},
+ {id:'vCharl2',src:'charl2',thumb:'film/thumb_charl2.webp',cues:CUES_C2,t:{ru:'Чарльстон. Часть 2',en:'The Charleston, Part 2',es:'El Charleston, parte 2'}},
+ {id:'vPlay',src:'play',thumb:'film/thumb_play.webp',cues:CUES_P,t:{ru:'Ход игры и очки',en:'Play and Scoring',es:'El juego y los puntos'}}];
+const FILM_BASE=(location.protocol==='capacitor:'||location.protocol==='file:'||(location.hostname==='localhost'&&!location.port))?'https://suramahjong.github.io/':'';
+let V={open:false,f:0};let CUES=CUES_H;
+function vStop(){const v=$('vVid');if(v)try{v.pause()}catch(e){}}
+function cueAt(t){let k=0;for(let i=0;i<CUES.length;i++)if(t>=CUES[i].t[S.lang])k=i;return k}
+function xchTip(){
+ const X={ru:{h:'Обмен джокера',p:'В свой ход, после того как вы взяли фишку из стены, можно забрать джокер из любой открытой группы — у соперника <b>или у себя</b>. Положите на его место такую же настоящую фишку со своей стойки, а джокер заберите и используйте в другой группе.',ex:'Пример: у вас открыто 7 Dot · 7 Dot · Джокер. На стойке есть 7 Dot — кладёте её в группу, а джокер забираете себе.',no:'Нельзя забрать джокер из пары: в парах джокеров не бывает. И сброшенный джокер никто взять не может.'},
+  en:{h:'Joker exchange',p:'On your turn, after drawing from the wall, you may take a joker from any exposed group — an opponent\'s <b>or your own</b>. Put the matching real tile from your rack in its place, take the joker and use it in another group.',ex:'Example: you have 7 Dot · 7 Dot · Joker exposed. You hold a 7 Dot — put it in the group and take the joker back.',no:'A joker never sits in a pair, so there is nothing to take there. And a discarded joker can\'t be claimed by anyone.'},
+  es:{h:'Cambio de comodín',p:'En tu turno, después de robar de la pared, puedes tomar un comodín de cualquier grupo expuesto: de una rival <b>o tuyo</b>. Pon en su lugar la ficha real igual de tu atril, llévate el comodín y úsalo en otro grupo.',ex:'Ejemplo: tienes expuesto 7 Dot · 7 Dot · Comodín. Tienes un 7 Dot: lo pones en el grupo y te llevas el comodín.',no:'Las parejas nunca llevan comodín, así que ahí no hay nada que tomar. Y un comodín descartado no lo puede tomar nadie.'}}[S.lang];
+ const d7={s:'d',n:7},jk={s:'j'};
+ return `<div class="lesson" style="margin-top:14px"><h3>🃏 ${X.h}</h3><p>${X.p}</p><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0">${tile(d7,'sm')}${tile(d7,'sm')}${tile(jk,'sm')}<span style="font-size:22px;margin:0 6px">⇄</span>${tile(d7,'sm')}</div><p class="note">${X.ex}</p><p class="note">${X.no}</p></div>`;
+}
+function renderVideo(v){
+ const u=VID_UI[S.lang],F=FILMS[V.f];CUES=F.cues;const W={ru:['−5 сек','+5 сек','Сцены:'],en:['−5 s','+5 s','Scenes:'],es:['−5 s','+5 s','Escenas:']}[S.lang];
+ v.innerHTML=`<button class="ghost" id="vClose">${u.close}</button><div class="vwrap"><small class="vk">${u.card}</small><h2>${F.t[S.lang]}</h2>
+ <div class="vfilm"><video id="vVid" src="${FILM_BASE}film/${F.src}_${S.lang}.mp4" playsinline preload="metadata" poster="${F.thumb.replace('thumb','poster').replace('.webp','.jpg')}"></video><button class="vbig" id="vBig" aria-label="play">▶</button><div class="vcap" id="vCap"></div><div class="vtag" id="vTag" hidden></div></div>
+ <div class="vbar"><span id="vT">0:00</span><input type="range" id="vSeek" min="0" max="1000" step="1" value="0" aria-label="seek"><span id="vD">0:00</span></div><div class="vctl"><button class="ghost" id="vB5">${W[0]}</button><button class="btn" id="vPlay">${u.play}</button><button class="ghost" id="vF5">${W[1]}</button><button class="ghost" id="vRe">${u.again}</button><label class="toggle vsnd"><input type="checkbox" id="vCapT" ${S.caps===false?'':'checked'}>${u.subs}</label></div><div class="vscn"><small>${W[2]}</small><span id="vSc"></span></div>${F.shop?`<a class="buy" href="${SHOP}/collections/mahjong-mats" target="_blank" rel="noopener">${u.mat}</a>`:''}${F.id==='vPlay'?xchTip():''}<p id="vFb" class="fb">${S.done[F.id]?u.done:''}</p><div id="vQuiz" class="lesson vquiz"></div></div>`;
+ const vid=$('vVid'),cap=$('vCap'),pb=$('vPlay'),big=$('vBig');let last=-1;
+ const TAG=F.id==='vCard'?{from:1,to:3,txt:{ru:'Это рука C на нашей учебной карточке',en:'This is hand C on our practice card',es:'Esta es la mano C de nuestra carta de práctica'}}:null;
+ const tagUpd=()=>{const el=$('vTag');if(!el||!TAG)return;const k=cueAt(vid.currentTime);const on=k>=TAG.from&&k<=TAG.to&&vid.currentTime>0;el.hidden=!on;el.textContent=TAG.txt[S.lang]};
+ vid.addEventListener('timeupdate',tagUpd);
+ const upd=()=>{const k=cueAt(vid.currentTime);if(k!==last){last=k;cap.classList.remove('in');void cap.offsetWidth;cap.textContent=CUES[k][S.lang];cap.classList.add('in')}cap.style.display=S.caps===false||vid.currentTime===0&&vid.paused?'none':''};
+ vid.addEventListener('timeupdate',upd);
+ vid.addEventListener('play',()=>{pb.textContent=u.pause;big.style.display='none';upd()});
+ vid.addEventListener('pause',()=>{pb.textContent=u.play;big.style.display=''});
+ vid.addEventListener('ended',()=>{if(!S.done[F.id]){S.done[F.id]=1;S.pts+=20;save();renderHead()}$('vFb').textContent=u.done});
+ const tog=()=>vid.paused?vid.play():vid.pause();
+ pb.onclick=tog;big.onclick=tog;vid.onclick=tog;
+ $('vRe').onclick=()=>{vid.currentTime=0;vid.play()};
+ $('vCapT').onchange=e=>{S.caps=e.target.checked;save();upd()};
+ let seeking=false;const sk=$('vSeek'),sc=$('vSc'),fm=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+ sc.innerHTML=CUES.map((c,i)=>`<button class="vchip" data-sc="${i}">${i+1}</button>`).join('');
+ const prog=()=>{const d=vid.duration||0;if(!seeking)sk.value=d?vid.currentTime/d*1000:0;$('vT').textContent=fm(vid.currentTime);$('vD').textContent=fm(d);const k=cueAt(vid.currentTime);sc.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k))};
+ vid.addEventListener('timeupdate',prog);vid.addEventListener('loadedmetadata',prog);
+ sk.addEventListener('input',()=>{seeking=true;if(vid.duration)vid.currentTime=sk.value/1000*vid.duration;upd();prog()});
+ sk.addEventListener('change',()=>{seeking=false});
+ const jump=d=>{vid.currentTime=Math.max(0,Math.min((vid.duration||1e9)-0.2,vid.currentTime+d));upd();prog()};
+ $('vB5').onclick=()=>jump(-5);$('vF5').onclick=()=>jump(5);
+ sc.onclick=e=>{const b=e.target.closest('[data-sc]');if(!b)return;vid.currentTime=CUES[+b.dataset.sc].t[S.lang]+0.01;upd();prog();if(vid.paused)vid.play()};
+ document.onkeydown=e=>{if(!$('vVid')||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'){jump(-5);e.preventDefault()}else if(e.key==='ArrowRight'){jump(5);e.preventDefault()}};
+ if(window.SMAQ)SMAQ.mount($('vQuiz'),F.id,{S:()=>S,save,renderHead});
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.f!==undefined){V.f=+b.dataset.f;V.open=true;render();scrollTo(0,0);return}
+ if(b.id==='vClose'){vStop();V.open=false;render();return}
+},true);
+
+const LESSONS=[
+{t:L('Фишки','The tiles','Las fichas'),
+ p:L(['В наборе 152 фишки.','Три масти — Bams, Cracks, Dots — с номерами 1–9, каждого по 4 штуки: 108 фишек. На 1 Bam обычно нарисована птица.','Ветра N, E, W, S — по 4 (16). Драконы — по 4 (12): Red связан с Cracks, Green с Bams, White (Soap) с Dots. Soap ещё служит нулём: 2026 = 2-Soap-2-6.','8 цветов (все одинаковые) и 8 джокеров.'],
+   ['A set has 152 tiles.','Three suits — Bams, Cracks, Dots — numbered 1–9, four of each: 108 tiles. The 1 Bam is usually a bird.','Winds N, E, W, S — four each (16). Dragons — four each (12): Red goes with Cracks, Green with Bams, White (Soap) with Dots. Soap also works as zero: 2026 = 2-Soap-2-6.','8 flowers (all alike) and 8 jokers.'],
+   ['Un juego tiene 152 fichas.','Tres palos — Bams, Cracks, Dots — numerados del 1 al 9, cuatro de cada uno: 108 fichas. El 1 Bam suele ser un pájaro.','Vientos N, E, W, S — cuatro de cada uno (16). Dragones — cuatro de cada uno (12): Red va con Cracks, Green con Bams, White (Soap) con Dots. Soap también vale como cero: 2026 = 2-Soap-2-6.','8 flores (todas iguales) y 8 comodines.']),
+ q:[{q:L('Сколько фишек в наборе?','How many tiles are in a set?','¿Cuántas fichas tiene un juego?'),a:L(['136','144','152'],['136','144','152'],['136','144','152']),c:2},
+    {q:L('С какой мастью связан Green Dragon?','Which suit goes with the Green Dragon?','¿Con qué palo va el Green Dragon?'),a:L(['Cracks','Bams','Dots'],['Cracks','Bams','Dots'],['Cracks','Bams','Dots']),c:1}]},
+{t:L('Группы и джокеры','Groups and jokers','Grupos y comodines'),
+ p:L(['Single — 1 фишка, Pair — 2, Pung — 3, Kong — 4, Quint — 5 одинаковых.','Джокер можно ставить только в группу из 3 и больше. В пару и одиночку — никогда, какая бы ни была фишка.','Обмен джокера: если у соперника на столе группа с джокером, в свой ход положите туда настоящую фишку и заберите джокер.','Выигрышная рука — всегда ровно 14 фишек.'],
+   ['Single — 1 tile, Pair — 2, Pung — 3, Kong — 4, Quint — 5 identical.','A joker can go only into a group of 3 or more. Never into a pair or a single, whatever the tile.','Joker exchange: if an opponent exposed a group with a joker, on your turn put the real tile there and take the joker.','A winning hand is always exactly 14 tiles.'],
+   ['Single — 1 ficha, Pair — 2, Pung — 3, Kong — 4, Quint — 5 iguales.','El comodín solo va en grupos de 3 o más. Nunca en una pareja ni en una ficha suelta.','Cambio de comodín: si un rival expuso un grupo con comodín, en tu turno pon la ficha real y llévate el comodín.','Una mano ganadora siempre tiene exactamente 14 fichas.']),
+ q:[{q:L('Можно ли собрать пару из 9 Bam и джокера?','Can you make a pair from a 9 Bam and a joker?','¿Se puede formar una pareja con un 9 Bam y un comodín?'),a:L(['Да','Нет'],['Yes','No'],['Sí','No']),c:1},
+    {q:L('Сколько фишек в Kong?','How many tiles in a Kong?','¿Cuántas fichas tiene un Kong?'),a:L(['3','4','5'],['3','4','5'],['3','4','5']),c:1}]},
+{t:L('Как читать карту','Reading the card','Cómo leer la carta'),
+ p:L(['Цифры на карте точные: 222 — это три двойки. Другие числа можно, только если сказано «любые числа подряд».','Цвет не означает конкретную масть. Зелёные цифры — не обязательно бамбуки, красные — не обязательно иероглифы. Цвет показывает только, какие фишки одной масти: один цвет — одна масть, разные цвета — разные масти, а какие именно, выбираете вы.','D того же цвета, что и цифры, — дракон этой масти.','X — открытая рука, C — скрытая. Держите в уме 2–3 подходящие строки.'],
+   ['Numbers on the card are exact: 222 means three 2s. Other numbers only when it says “any consecutive”.','Colour is not a specific suit. Green numbers don’t have to be Bams, and red doesn’t have to be Cracks. Colour only shows which tiles share a suit: one colour = one suit, different colours = different suits; you choose which.','A D in the same colour as the numbers is that suit’s dragon.','X = exposed hand, C = concealed. Keep 2–3 fitting hands in mind.'],
+   ['Los números de la carta son exactos: 222 son tres 2. Otros números solo si dice “consecutivos cualesquiera”.','El color no es un palo concreto. Los números verdes no tienen que ser Bambús, ni los rojos Caracteres. El color solo indica qué fichas son del mismo palo: un color = un palo, colores distintos = palos distintos; tú eliges cuáles.','Una D del mismo color que los números es el dragón de ese palo.','X = mano expuesta, C = oculta. Ten en mente 2–3 manos posibles.']),
+ q:[{q:L('Вся строка одного цвета. Это значит…','The whole line is one colour. That means…','Toda la línea es de un color. Eso significa…'),a:L(['всё в Bams','всё в одной масти, любой','каждая группа в своей масти'],['all in Bams','all one suit, your choice','each group its own suit'],['todo en Bams','todo de un palo, el que elijas','cada grupo de su palo']),c:1},
+    {q:L('Что значит C справа от строки?','What does C next to a line mean?','¿Qué significa la C junto a una línea?'),a:L(['только Cracks','рука скрытая','без джокеров'],['Cracks only','concealed hand','no jokers'],['solo Cracks','mano oculta','sin comodines']),c:1}]},
+{t:L('Чарльстон','The Charleston','El Charleston'),
+ p:L(['Обмен фишками до начала игры, по 3 фишки лицом вниз.','Первый Чарльстон обязателен: вправо → напротив → влево.','Второй — только если согласны все: влево → напротив → вправо. Потом по желанию 0–3 фишки с игроком напротив, по меньшему числу.','Джокеры передавать нельзя. На последней передаче круга можно отдать пришедшие фишки не глядя.'],
+   ['A swap of tiles before play starts, 3 tiles face down each time.','The first Charleston is required: right → across → left.','The second only if everyone agrees: left → across → right. Then an optional 0–3 tiles with the player across, the lower number wins.','Jokers can never be passed. On the last pass of a round you may pass tiles on blind.'],
+   ['Un intercambio de fichas antes de jugar, 3 fichas boca abajo cada vez.','El primer Charleston es obligatorio: derecha → enfrente → izquierda.','El segundo solo si todos aceptan: izquierda → enfrente → derecha. Luego, opcional, 0–3 fichas con quien está enfrente; vale el número menor.','Los comodines nunca se pasan. En el último pase de una ronda puedes pasar fichas a ciegas.']),
+ q:[{q:L('Порядок первого Чарльстона?','Order of the first Charleston?','¿Orden del primer Charleston?'),a:L(['влево, напротив, вправо','вправо, напротив, влево'],['left, across, right','right, across, left'],['izquierda, enfrente, derecha','derecha, enfrente, izquierda']),c:1},
+    {q:L('Можно ли передать джокер?','Can you pass a joker?','¿Se puede pasar un comodín?'),a:L(['Да','Нет'],['Yes','No'],['Sí','No']),c:1}]},
+{t:L('Ход игры и очки','Play and scoring','Juego y puntuación'),
+ p:L(['Каждый ход: взять 1 фишку из стены, сбросить 1. Ход идёт к игроку справа. На стойке всегда 13.','«Call!»: чужой сброс можно забрать для группы из 3+ (рука X) и выложить её, или для маджонга — даже как пару или одиночку.','Сброс можно забрать, только пока следующий игрок не взял фишку из стены. Потом он «мёртвый». Маджонг важнее, чем Call.','Очки: со сброса — сбросивший платит ×2, остальные цену. Из стены — все платят ×2. Без джокеров — ещё ×2.'],
+   ['Each turn: draw 1 tile from the wall, discard 1. Play passes to the right. You always hold 13.','“Call!”: take a discard for a group of 3+ (X hand) and expose it, or for mahjong — even as a pair or single.','A discard can be called only until the next player draws. After that it is dead. Mahjong beats a call.','Scoring: on a discard the discarder pays ×2, others the value. Self-drawn — everyone pays ×2. No jokers — another ×2.'],
+   ['Cada turno: roba 1 ficha de la muralla y descarta 1. El turno pasa a la derecha. Siempre tienes 13.','“Call!”: toma un descarte para un grupo de 3+ (mano X) y exponlo, o para mahjong — incluso como pareja o ficha suelta.','Un descarte solo se reclama hasta que el siguiente jugador roba. Después está muerto. Mahjong gana a un call.','Puntos: con descarte, quien descartó paga ×2 y los demás el valor. Robada de la muralla — todos pagan ×2. Sin comodines — otro ×2.']),
+ q:[{q:L('Когда сброс становится «мёртвым»?','When does a discard become dead?','¿Cuándo queda muerto un descarte?'),a:L(['через 3 хода','когда следующий игрок взял фишку из стены','никогда'],['after 3 turns','when the next player draws from the wall','never'],['tras 3 turnos','cuando el siguiente jugador roba de la muralla','nunca']),c:1},
+    {q:L('Можно забрать сброс для одиночки, если это маджонг?','Can you call a discard for a single if it gives mahjong?','¿Puedes reclamar un descarte suelto si te da mahjong?'),a:L(['Да','Нет'],['Yes','No'],['Sí','No']),c:0}]}
+];
+
+const NUM='一二三四五六七八九';
+const WIND={N:'北',E:'東',W:'西',S:'南'};
+const TILES=[];
+['b','c','d'].forEach(s=>{for(let n=1;n<=9;n++)TILES.push({s,n})});
+['N','E','W','S'].forEach(n=>TILES.push({s:'w',n}));
+['R','G','S'].forEach(n=>TILES.push({s:'r',n}));
+TILES.push({s:'f'},{s:'j'});
+
+const name=t=>t.s==='b'?`${t.n} Bam`:t.s==='c'?`${t.n} Crack`:t.s==='d'?`${t.n} Dot`:
+ t.s==='w'?{N:'North',E:'East',W:'West',S:'South'}[t.n]:t.s==='r'?{R:'Red Dragon',G:'Green Dragon',S:'Soap'}[t.n]:t.s==='f'?'Flower':'Joker';
+const short=t=>t.s==='b'?`${t.n}B`:t.s==='c'?`${t.n}C`:t.s==='d'?`${t.n}D`:t.s==='w'?t.n:t.s==='r'?{R:'Red',G:'Grn',S:'Soap'}[t.n]:t.s==='f'?'F':'J';
+
+const POS={1:[[50,50]],2:[[50,28],[50,72]],3:[[25,22],[50,50],[75,78]],4:[[30,28],[70,28],[30,72],[70,72]],
+ 5:[[28,24],[72,24],[50,50],[28,76],[72,76]],6:[[30,20],[70,20],[30,50],[70,50],[30,80],[70,80]],
+ 7:[[22,16],[50,24],[78,32],[30,58],[70,58],[30,84],[70,84]],8:[[30,14],[70,14],[30,38],[70,38],[30,62],[70,62],[30,86],[70,86]],
+ 9:[[22,18],[50,18],[78,18],[22,50],[50,50],[78,50],[22,82],[50,82],[78,82]]};
+
+function face(t){
+ if(t.s==='d'){const r=t.n<=2?15:t.n<=6?11:9;return `<svg viewBox="0 0 100 100">${POS[t.n].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(${i%3===1?'--crack':i%2?'--bam':'--dot'})" stroke-width="5"/><circle cx="${x}" cy="${y}" r="${r/2.6}" fill="var(--dot)"/>`).join('')}</svg>`}
+ if(t.s==='b'){
+  if(t.n===1)return `<svg viewBox="0 0 100 100"><ellipse cx="48" cy="56" rx="24" ry="18" fill="var(--bam)"/><circle cx="70" cy="38" r="11" fill="var(--bam)"/><path d="M80 37l12 4-12 4z" fill="var(--crack)"/><circle cx="72" cy="35" r="2.5" fill="#fff"/><path d="M26 54l-16-12 4 20z" fill="var(--crack)"/><path d="M40 74l-4 14M54 74l2 14" stroke="var(--crack)" stroke-width="4"/></svg>`;
+  return `<svg viewBox="0 0 100 100">${POS[t.n].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><rect x="-5" y="-13" width="10" height="26" rx="4" fill="var(${t.n>=5&&i===Math.floor(t.n/2)?'--crack':'--bam'})"/><rect x="-6" y="-1.5" width="12" height="3" fill="var(--face)"/></g>`).join('')}</svg>`}
+ if(t.s==='c')return `<div class="cr"><span class="n">${NUM[t.n-1]}</span><span class="w">萬</span></div>`;
+ if(t.s==='w')return `<span class="big" style="color:var(--dot)">${WIND[t.n]}</span><span class="wl">${t.n}</span>`;
+ if(t.s==='r')return t.n==='R'?`<span class="big" style="color:var(--crack)">中</span>`:t.n==='G'?`<span class="big" style="color:var(--bam)">發</span>`:`<div class="soap"></div>`;
+ if(t.s==='f')return `<svg viewBox="0 0 100 100">${[0,72,144,216,288].map(a=>`<ellipse cx="50" cy="30" rx="12" ry="20" fill="var(--crack)" opacity=".85" transform="rotate(${a} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="9" fill="#e7b73a"/><path d="M50 62q-4 18 4 30" stroke="var(--bam)" stroke-width="4" fill="none"/></svg>`;
+ return `<div class="jk">JOKER<span>★</span></div>`;
+}
+const HINT={has:()=>true};
+const key=t=>t.s==='w'?'w'+t.n:t.s==='r'?'r'+t.n:t.s==='f'?'f':t.s==='j'?'j':t.s+t.n;
+function tile(t,cls='',theme='classic'){
+ const hintOn=S.labels&&!cls.includes('sm')&&!cls.includes('nolab');
+ const useHint=hintOn&&HINT.has(key(t));
+ const lab=hintOn&&!useHint?`<span class="cap">${name(t)}</span>`:'';
+ if(theme==='classic')return `<div class="tile pic ${cls}" role="img" aria-label="${name(t)}"><img src="${useHint?'tiles-hint':'tiles'}/${key(t)}.webp" alt="" draggable="false">${lab}</div>`;
+ return `<div class="tile ${cls}" role="img" aria-label="${name(t)}">${face(t)}${lab}</div>`}
+
+let S={lang:'en',pts:0,done:{},labels:true,theme:'classic',mat:'classic',tab:0,open:null};
+const $=id=>document.getElementById(id);
+const tx=()=>T[S.lang];
+const lvl=()=>Math.floor(S.pts/PER_LVL)+1;
+
+function save(){try{localStorage.setItem('suraMahj',JSON.stringify(S))}catch(e){}}
+function applyTheme(){const th=THEMES[S.theme]||THEMES.classic;const r=document.documentElement.style;['face','edge','bam','crack','dot'].forEach(k=>r.setProperty('--'+k,th[k]))}
+
+function renderHead(){
+ document.documentElement.lang=S.lang;
+ document.body.dataset.tab=S.tab;
+ document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.lang));
+ $('tag').textContent=tx().tag;
+ $('lvlTxt').textContent=`${tx().lvl} ${lvl()}`;
+ $('pts').textContent=S.pts;
+ $('barFill').style.width=`${(S.pts%PER_LVL)/PER_LVL*100}%`;
+ $('nextTxt').textContent=lvl()>=5?tx().max:tx().next(PER_LVL-S.pts%PER_LVL);
+ $('heroRack').style.background='';$('heroRack').innerHTML=(S.mat!=='classic'?`<img class="heroMat" src="mats/${S.mat}.webp" alt="">`:'')+[{s:'b',n:1},{s:'c',n:5},{s:'d',n:8},{s:'w',n:'E'},{s:'r',n:'R'},{s:'r',n:'S'},{s:'f'},{s:'j'}].map(t=>tile(t,'sm')).join('');
+ const NAVI=['<svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>','<svg viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="2.5"/><path d="M9 9h6M12 7v8M9 15h6"/></svg>','<svg viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>','<svg viewBox="0 0 24 24"><path d="M3 9h18l-2 3H5z"/><path d="M6 12v7M18 12v7M9 9V6h6v3"/></svg>','<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.5"/><circle cx="16" cy="9" r="2.5"/><path d="M3.5 19c.5-3 2.3-4.5 4.5-4.5s4 1.5 4.5 4.5M11.5 19c.5-3 2.3-4.5 4.5-4.5s4 1.5 4.5 4.5"/></svg>','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="3.6" r="1.6"/><circle cx="12" cy="20.4" r="1.6"/><circle cx="3.6" cy="12" r="1.6"/><circle cx="20.4" cy="12" r="1.6"/></svg>'];
+ $('tabs').innerHTML=tx().tabs.map((n,i)=>`<button role="tab" aria-selected="${S.tab===i}" data-t="${i}">${NAVI[i]||''}<span>${n.replace(/^[^\p{L}]+/u,'')}</span></button>`).join('');
+}
+
+function lessonDone(i){return LESSONS[i].q.every((_,j)=>S.done[`l${i}q${j}`]!==undefined)}
+function renderLessons(){
+ const v=$('v-lessons');
+ if(V.open){renderVideo(v);return}
+ if(S.open===null){
+  v.innerHTML=`<div class="lessons">${FILMS.map((F,fi)=>`<button class="ls vcard" data-f="${fi}"><img src="${F.thumb}" alt="" class="vthumb"><span><small>${VID_UI[S.lang].card}</small><h3>${F.t[S.lang]}</h3><small>${S.done[F.id]?'✓ '+tx().done:VID_UI[S.lang].play}</small></span></button>`).join('')}${LESSONS.map((l,i)=>`<button class="ls" data-o="${i}"><small>${tx().lesson} ${i+1}</small><h3>${l.t[S.lang]}</h3><small class="${lessonDone(i)?'st':''}">${lessonDone(i)?'✓ '+tx().done:tx().todo}</small></button>`).join('')}</div>`;
+  return}
+ const l=LESSONS[S.open],i=S.open;
+ v.innerHTML=`<button class="ghost" id="backL">${tx().back}</button><article class="lesson"><small>${tx().lesson} ${i+1}</small><h2>${l.t[S.lang]}</h2><ul>${l.p[S.lang].map(p=>`<li>${p}</li>`).join('')}</ul><h3>${tx().quiz}</h3>${l.q.map((q,j)=>{const k=`l${i}q${j}`,ans=S.done[k];return `<div class="q"><p>${q.q[S.lang]}</p><div class="opts">${q.a[S.lang].map((a,n)=>{let c='';if(ans!==undefined){if(n===q.c)c='right';else if(n===ans)c='wrong'}return `<button class="${c}" data-q="${j}" data-a="${n}">${a}</button>`}).join('')}</div>${ans!==undefined?`<p class="fb">${ans===q.c?tx().right:tx().wrong}</p>`:''}</div>`}).join('')}</article>`;
+}
+
+let target=null,choices=[],tried={};
+function newRound(){target=TILES[Math.floor(Math.random()*TILES.length)];const pool=TILES.filter(t=>t!==target).sort(()=>Math.random()-.5).slice(0,5);choices=[...pool,target].sort(()=>Math.random()-.5);tried={}}
+function renderTiles(){
+ if(!target)newRound();
+ const grp=[['b',t=>t.s==='b'],['c',t=>t.s==='c'],['d',t=>t.s==='d'],['w',t=>t.s==='w'],['r',t=>t.s==='r'],['f',t=>t.s==='f'||t.s==='j']];
+ $('v-tiles').innerHTML=`<div class="trainer"><div class="ask">${tx().find} <b>${name(target)}</b></div><div class="table" style="background:${matBg(S.mat)}"><div class="grid6">${choices.map((t,i)=>`<button data-c="${i}" class="${tried[i]||''}" aria-label="${name(t)}">${tile(t,'lg nolab')}</button>`).join('')}</div></div><div class="row"><span id="tfb" class="fb"></span><button class="btn" id="nextR">${tx().nextT}</button></div></div><h2 style="margin-top:34px">${tx().allT}</h2><label class="toggle"><input type="checkbox" id="labT" ${S.labels?'checked':''}>${tx().labels}</label>${grp.map(([g,f])=>`<div class="grp"><h3>${tx().g[g]}</h3><div class="all">${TILES.filter(f).map(t=>tile(t)).join('')}</div></div>`).join('')}`;
+}
+
+function renderCard(){
+ if(window.SMAG&&SMAG.cardTab){$('v-card').innerHTML=SMAG.cardTab(S.lang,tx());return}
+ const H=['FF 222 444 666 888','FFFF 1111 2222 33','NNNN EEE WWW SSSS','11 333 5555 777 99','FF 2026 2222 6666','NN EE WW SS 11 22 33'];
+ const ty=['X','X','X','X','X','C'],val=[25,25,25,30,30,50];
+ $('v-card').innerHTML=`<h2 style="font-size:32px;margin-bottom:8px">${tx().cardT}</h2><p class="note">${tx().cardIntro}</p><table class="stack"><thead><tr>${tx().cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${H.map((h,i)=>`<tr><td>${'ABCDEF'[i]}</td><td><code>${h}</code></td><td>${tx().rows[i]}</td><td>${ty[i]}</td><td>${val[i]}</td></tr>`).join('')}</tbody></table><p class="note">${tx().cardNote}</p>`;
+}
+
+function renderDesigns(){
+ const sample=[{s:'b',n:3},{s:'c',n:7},{s:'d',n:5},{s:'r',n:'G'}];
+ $('v-designs').innerHTML=`<h2 style="font-size:32px;margin-bottom:8px">${tx().desT}</h2><p class="note">${tx().desIntro}</p><div class="designs">${Object.entries(MATS).map(([k,m])=>{const ok=lvl()>=m.lvl;return `<div class="ds ${S.mat===k?'sel':''}"><div class="mat" style="background:${matBg(k)}">${ok?'':'<span>🔒</span>'}</div><h3>${tx().tn[k]}</h3>${ok?`<button class="btn" data-d="${k}" ${S.mat===k?'disabled':''}>${S.mat===k?'✓ '+tx().open:tx().pick}</button>`:`<small>${tx().lock(m.lvl)}</small>`}${m.url?`<a class="buy" href="${m.url}" target="_blank" rel="noopener">${tx().buy}</a>`:''}</div>`}).join('')}</div>`;
+}
+
+function renderGame(){if(window.SMAG)SMAG.mount($('v-game'),{S:()=>S,save,renderHead,tile,name,matBg})}
+function render(){
+ applyTheme();renderHead();
+ ['lessons','tiles','card','designs','game'].forEach((v,i)=>$('v-'+v).classList.toggle('on',S.tab===i));
+ [renderLessons,renderTiles,renderCard,renderDesigns,renderGame][S.tab]();
+ save();
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.l){S.lang=b.dataset.l;vStop();render();return}
+ if(b.dataset.t!==undefined&&V.open){vStop();V.open=false}
+ if(b.dataset.t!==undefined){if(+b.dataset.t===5){save();location.href='online.html';return}S.tab=+b.dataset.t;render();return}
+ if(b.dataset.o!==undefined){S.open=+b.dataset.o;render();scrollTo(0,0);return}
+ if(b.id==='backL'){S.open=null;render();return}
+ if(b.dataset.q!==undefined){const k=`l${S.open}q${b.dataset.q}`;if(S.done[k]!==undefined)return;const a=+b.dataset.a;S.done[k]=a;if(a===LESSONS[S.open].q[+b.dataset.q].c)S.pts+=10;render();return}
+ if(b.dataset.c!==undefined){const i=+b.dataset.c;if(tried[i])return;if(choices[i]===target){tried[i]='right';const p=10;S.pts+=p;render();$('tfb').textContent=tx().plus(p)}else{tried[i]='wrong';renderTiles();$('tfb').textContent=tx().miss}return}
+ if(b.id==='nextR'){newRound();render();return}
+ if(b.dataset.d){S.mat=b.dataset.d;render();return}
+});
+document.addEventListener('change',e=>{if(e.target.id==='labT'){S.labels=e.target.checked;render()}});
+
+function start(d){
+ let saved={};try{saved=JSON.parse(localStorage.getItem('suraMahj')||'{}')}catch(e){}
+ S={...S,...saved,...(d&&Object.keys(d).length?d:{})};
+ if(!T[S.lang])S.lang='en';if(S.tab>4)S.tab=0;
+ render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<link rel="stylesheet" href="design.css">
 </body>
 </html>
