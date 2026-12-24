@@ -84,7 +84,7 @@ const tname = k => { const N = TILE_NAME[S.lang]; return 'bcd'.includes(k[0]) &&
 const ORD = k => { const s = k[0]; if ('bcd'.includes(s)) return 'bcd'.indexOf(s) * 10 + +k.slice(1); if (s === 'w') return 40 + 'NEWS'.indexOf(k[1]); if (s === 'r') return 50 + 'RGS'.indexOf(k[1]); return k === 'f' ? 60 : 70; };
 const tileImg = (k, cls = '') => `<span class="tile ${cls}" role="img" aria-label="${esc(tname(k))}" style="background-image:url(tiles/${esc(k)}.webp)"></span>`;
 let toastT = 0;
-const toast = m => { const el = document.getElementById('toast'); el.textContent = m; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); };
+const toast = (m, ms = 2600) => { const el = document.getElementById('toast'); el.textContent = m; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms); };
 const errText = e => { const E = T().err; const m = (e && (e.message || e.error || e)) || ''; for (const k in E) if (String(m).includes(k)) return E[k]; return E.fallback; };
 
 async function fn(body) {
@@ -203,7 +203,7 @@ const link = () => `${location.origin}${location.pathname}?t=${encodeURIComponen
 // ---------- Game ----------
 let poll = 0, tickT = 0;
 async function goGame(gid, view) {
-  unsub(); S.screen = 'game'; S.gameId = gid; S.sel = []; ORDER = null; lastHand = []; PICK = []; CARD_OPEN = null; STARTED = false;
+  unsub(); S.screen = 'game'; S.gameId = gid; S.sel = []; ORDER = null; lastHand = []; PICK = []; CARD_OPEN = null; STARTED = false; SAID = {};
   try { PICK = JSON.parse(localStorage.getItem('sura_pick_' + gid) || '[]'); if (PICK.length) STARTED = true; } catch (x) { PICK = []; }
   if (S.tableId == null) { const { data: g } = await sb.from('games').select('table_id').eq('id', gid).single(); S.tableId = g.table_id; }
   { const { data: pl } = await sb.rpc('table_players', { p_table: S.tableId }); S.players = pl || []; } // bots are seated at start
@@ -217,6 +217,7 @@ function setView(v) {
   const old = S.view; S.view = v;
   const handKey = v.my_hand.join(); if (!old || old.my_hand.join() !== handKey || old.phase !== v.phase || old.stage !== v.stage) S.sel = [];
   render();
+  notes(v);
   // take the tile from the wall by yourself, like the practice game
   if (v.phase === 'play' && v.stage === 'draw' && v.turn === v.my_seat && !S.busy) {
     const key = 'd' + v.wall_count; if (S.autoDrew !== key) { S.autoDrew = key; setTimeout(() => { const w = S.view; if (w && w.phase === 'play' && w.stage === 'draw' && w.turn === w.my_seat) { if (S.busy) { S.autoDrew = null; setTimeout(refresh, 400); } else act({ action: 'draw' }); } else S.autoDrew = null; }, 500); }
@@ -295,7 +296,18 @@ const CARD_TX = {
   ru: { h: 'Учебная карточка', pick: 'Нажмите на одну или две руки, которые будете собирать.', yours: 'Ваши руки', none: 'Выберите руку на карточке ниже', colors: 'Цвета — не масти: один цвет = одна масть, разные цвета = разные масти. Какую масть взять, решаете вы.', away: n => n ? `не хватает ${n}` : 'собрана!' },
   es: { h: 'Carta de práctica', pick: 'Toca una o dos manos que vas a formar.', yours: 'Tus manos', none: 'Elige una mano en la carta de abajo', colors: 'Los colores no son palos: un color = un palo, colores distintos = palos distintos. Tú eliges cuál.', away: n => n ? `faltan ${n}` : '¡completa!' },
 };
-let PICK = [], CARD_OPEN = null, STARTED = false;
+let PICK = [], CARD_OPEN = null, STARTED = false, SAID = {};
+const NOTE_TX = {
+  en: { no: ns => `${ns} said no — there is no second Charleston.`, yes: 'Everyone agreed: second Charleston!', court: (p, n, m) => n ? `Courtesy pass: ${p} offered ${n}, you offered ${m} — you swapped ${Math.min(n, m)}.` : `Courtesy pass: ${p} declined — no swap.` },
+  ru: { no: ns => `${ns}: «нет» — второго Чарльстона не будет.`, yes: 'Все согласились: второй Чарльстон!', court: (p, n, m) => n ? `Пас вежливости: ${p} предложила ${n}, вы — ${m}, обменялись ${Math.min(n, m)}.` : `Пас вежливости: ${p} отказалась — обмена нет.` },
+  es: { no: ns => `${ns} dijo que no: no hay segundo Charleston.`, yes: '¡Todas de acuerdo: segundo Charleston!', court: (p, n, m) => n ? `Pase de cortesía: ${p} ofreció ${n}, tú ${m}; cambiaron ${Math.min(n, m)}.` : `Pase de cortesía: ${p} no quiso: sin cambio.` },
+};
+function notes(v) {
+  const X = NOTE_TX[S.lang];
+  if (v.vote_no && v.vote_no.length && !SAID.no) { SAID.no = 1; toast(X.no(v.vote_no.map(i => i === v.my_seat ? T().you : pname(i)).join(', ')), 5000); }
+  if (!SAID.yes && v.phase === 'charleston' && v.round === 2) { SAID.yes = 1; toast(X.yes, 4000); }
+  if (v.court_offers && !SAID.court && v.phase === 'play') { SAID.court = 1; const ac = (v.my_seat + 2) % 4; toast(X.court(pname(ac), v.court_offers[ac], v.court_offers[v.my_seat]), 6000); }
+}
 const CH_TX = {
   en: { intro: 'Look at your tiles and choose the hand you will build on the card below. Then start the Charleston — the tile swap before play: three passes of 3 tiles (right, across, left).', start: 'Start the Charleston', pickFirst: 'First choose a hand on the card.',
         title: (r, n) => `Charleston ${r} · pass ${n} of 3`, choose: d => `Choose 3 tiles to pass ${d}`, btn: { R: 'Pass right →', A: 'Pass across ↑', L: 'Pass left ←' } },
@@ -503,7 +515,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224j';
+const APP_VERSION = '20261224k';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
