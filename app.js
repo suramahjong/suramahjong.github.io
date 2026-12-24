@@ -184,7 +184,7 @@ async function loadRoom() {
 }
 async function startGame() {
   if (S.busy) return; S.busy = true; render();
-  try { const r = await fn({ action: 'start', table_id: S.tableId }); S.busy = false; goGame(r.game_id, r.view); }
+  try { const r = await fn({ action: 'start', table_id: S.tableId }); S.busy = false; await goGame(r.game_id, r.view); refresh(); }
   catch (e) { S.busy = false; toast(errText(e)); render(); }
 }
 async function leaveTable() { await sb.rpc('leave_table', { p_table: S.tableId }); goHall(); }
@@ -206,6 +206,10 @@ function setView(v) {
   const old = S.view; S.view = v;
   const handKey = v.my_hand.join(); if (!old || old.my_hand.join() !== handKey || old.phase !== v.phase || old.stage !== v.stage) S.sel = [];
   render();
+  // take the tile from the wall by yourself, like the practice game
+  if (v.phase === 'play' && v.stage === 'draw' && v.turn === v.my_seat && !S.busy) {
+    const key = 'd' + v.wall_count; if (S.autoDrew !== key) { S.autoDrew = key; setTimeout(() => { if (S.view === v) act({ action: 'draw' }); }, 500); }
+  }
   clearTimeout(tickT);
   if (v.claim?.deadline) { const ms = v.claim.deadline - Date.now(); tickT = setTimeout(refresh, Math.max(300, ms + 400)); }
 }
@@ -488,7 +492,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224f';
+const APP_VERSION = '20261224g';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
