@@ -193,7 +193,7 @@ const link = () => `${location.origin}${location.pathname}?t=${encodeURIComponen
 // ---------- Game ----------
 let poll = 0, tickT = 0;
 async function goGame(gid, view) {
-  unsub(); S.screen = 'game'; S.gameId = gid; S.sel = [];
+  unsub(); S.screen = 'game'; S.gameId = gid; S.sel = []; ORDER = null; lastHand = [];
   if (S.tableId == null) { const { data: g } = await sb.from('games').select('table_id').eq('id', gid).single(); S.tableId = g.table_id; }
   { const { data: pl } = await sb.rpc('table_players', { p_table: S.tableId }); S.players = pl || []; } // bots are seated at start
   if (view) setView(view); else await refresh();
@@ -202,6 +202,7 @@ async function goGame(gid, view) {
 }
 async function refresh() { try { const r = await fn({ action: 'state', game_id: S.gameId }); setView(r.view); } catch (e) { /* keep last view */ } }
 function setView(v) {
+  if (DRAG && DRAG.on) { DRAG.pendView = v; return; }
   const old = S.view; S.view = v;
   const handKey = v.my_hand.join(); if (!old || old.my_hand.join() !== handKey || old.phase !== v.phase || old.stage !== v.stage) S.sel = [];
   render();
@@ -289,7 +290,16 @@ function coachBox(v) {
   else if (h.suggest.length === 1) tip = C().sugD; else if (h.suggest.length === 3) tip = C().sugP;
   return `<div class="coach"><h3>💡 ${C().coach}</h3><div class="lbl">${C().near}</div>${rows}${tip ? `<p class="muted" style="margin:4px 0 0">${tip}</p>` : ''}</div>`;
 }
-let lastHand = [], newIdx = -1, sortMode = 1;
+let lastHand = [], newIdx = -1, ORDER = null; // ORDER = the player's own arrangement of tile keys
+function arrange(hand) {
+  if (!ORDER) ORDER = hand.slice().sort((a, b) => ORD(a) - ORD(b));
+  const left = {}; hand.forEach(k => left[k] = (left[k] || 0) + 1);
+  const keep = []; ORDER.forEach(k => { if (left[k] > 0) { left[k]--; keep.push(k); } });
+  hand.forEach(k => { if (left[k] > 0) { left[k]--; keep.push(k); } }); // new tiles go to the end
+  ORDER = keep;
+  const used = new Set();
+  return keep.map(k => { const i = hand.findIndex((h, j) => h === k && !used.has(j)); used.add(i); return { k, i }; });
+}
 function renderGame() {
   const v = S.view, t = T(); if (!v) { $app.innerHTML = `<div class="wrap">${header()}<p class="muted">…</p></div>`; return; }
   const me = v.my_seat, rel = d => (me + d) % 4;
@@ -298,7 +308,7 @@ function renderGame() {
   if (v.my_hand.join() !== lastHand.join()) { const cnt = {}; lastHand.forEach(k => cnt[k] = (cnt[k] || 0) + 1); newIdx = -1;
     if (lastHand.length && v.my_hand.length === lastHand.length + 1) v.my_hand.forEach((k, i) => { if (cnt[k] > 0) cnt[k]--; else newIdx = i; });
     lastHand = v.my_hand.slice(); }
-  const hand = v.my_hand.map((k, i) => ({ k, i })); if (sortMode) hand.sort((a, b) => ORD(a.k) - ORD(b.k) || a.i - b.i);
+  const hand = arrange(v.my_hand);
   const sugLeft = {}; (h.suggest || []).forEach(k => sugLeft[k] = (sugLeft[k] || 0) + 1);
   const isSug = k => { if (sugLeft[k] > 0) { sugLeft[k]--; return true; } return false; };
   const last = v.discards[v.discards.length - 1];
@@ -340,7 +350,7 @@ function renderGame() {
       <div class="gcen">${last ? `<div class="glast">${tileImg(last.k)}<small>${esc(pname(last.from))}</small></div>` : ''}<div class="gpile">${pile}</div><div class="gw">${t.wall(wb)}</div></div></div>
     <div class="gme ${myOn ? 'on' : ''}"><div class="gmetop"><span>${C().you} · ${t.seatN[me]}</span><button class="gsort" id="sort">${C().sort}</button></div>
       ${myExp ? `<div class="gexp" style="margin-bottom:8px">${myExp}</div>` : ''}
-      <div class="grack">${hand.map(x => `<button class="${S.sel.includes(x.i) ? 'sel' : ''} ${x.i === newIdx ? 'nw' : ''} ${isSug(x.k) && selMax ? 'sug' : ''}" data-i="${x.i}" aria-label="${esc(tname(x.k))}" aria-pressed="${S.sel.includes(x.i)}">${tileImg(x.k)}</button>`).join('')}</div>
+      <div class="grack">${hand.map(x => `<button class="${S.sel.includes(x.i) ? 'sel' : ''} ${x.i === newIdx ? 'nw' : ''} ${isSug(x.k) && selMax ? 'sug' : ''}" data-i="${x.i}" data-k="${esc(x.k)}" aria-label="${esc(tname(x.k))}" aria-pressed="${S.sel.includes(x.i)}">${tileImg(x.k)}</button>`).join('')}</div>
       <p class="gmsg" role="status" aria-live="polite">${status}</p><div class="gact">${actions}</div></div>
     ${coachBox(v)}${over}</div>`;
 }
@@ -357,9 +367,10 @@ document.addEventListener('click', e => {
   if (b.id === 'toHall') return goHall();
   if (b.id === 'go') return startGame();
   if (b.id === 'lv') return leaveTable();
-  if (b.id === 'sort') { sortMode = sortMode ? 0 : 1; return render(); }
+  if (b.id === 'sort') { ORDER = (S.view?.my_hand || []).slice().sort((a, c) => ORD(a) - ORD(c)); return render(); }
   if (b.id === 'cp') { navigator.clipboard?.writeText(link()).then(() => toast(T().copied), () => {}); return; }
   if (b.dataset.i !== undefined && S.screen === 'game') {
+    if (Date.now() - SUPP < 350) return; // that was a drag, not a tap
     const i = +b.dataset.i, v = S.view; if (!S.selMax) return;
     if (S.noJ && v.my_hand[i] === 'j') return toast(T().err.no_jokers_in_charleston);
     if (S.sel.includes(i)) S.sel = S.sel.filter(x => x !== i); else if (S.selMax === 1) S.sel = [i]; else if (S.sel.length < S.selMax) S.sel.push(i);
@@ -378,6 +389,33 @@ document.addEventListener('click', e => {
   if (a === 'cCall') return act({ action: 'claim', type: 'call' });
   if (a === 'cPass') return act({ action: 'claim', type: 'pass' });
 });
+// drag tiles on your rack to arrange them (like the main game)
+let DRAG = null, SUPP = 0;
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.grack button[data-k]'); if (!b || S.screen !== 'game') return;
+  DRAG = { b, x: e.clientX, y: e.clientY, on: false };
+});
+window.addEventListener('pointermove', e => {
+  if (!DRAG) return; const b = DRAG.b;
+  if (!DRAG.on) {
+    if (Math.hypot(e.clientX - DRAG.x, e.clientY - DRAG.y) < 8) return;
+    DRAG.on = true; const r = b.getBoundingClientRect(); const c = b.cloneNode(true);
+    c.className = 'gclone'; c.style.width = r.width + 'px'; document.body.appendChild(c);
+    DRAG.c = c; DRAG.w = r.width; DRAG.h = r.height; b.classList.add('ph');
+  }
+  e.preventDefault();
+  DRAG.c.style.left = (e.clientX - DRAG.w / 2) + 'px'; DRAG.c.style.top = (e.clientY - DRAG.h / 2) + 'px';
+  const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('.grack button[data-k]');
+  if (el && el !== b) { const r = el.getBoundingClientRect(); el.parentNode.insertBefore(b, e.clientX < r.left + r.width / 2 ? el : el.nextSibling); }
+}, { passive: false });
+const endDrag = () => {
+  if (!DRAG) return; const d = DRAG; DRAG = null; if (!d.on) return;
+  d.c.remove(); d.b.classList.remove('ph');
+  ORDER = [...document.querySelectorAll('.grack button[data-k]')].map(x => x.dataset.k);
+  SUPP = Date.now();
+  if (d.pendView) setView(d.pendView); else render();
+};
+window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag);
 document.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'nameF') signIn(document.getElementById('nm').value);
