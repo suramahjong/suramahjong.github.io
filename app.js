@@ -194,10 +194,8 @@ const link = () => `${location.origin}${location.pathname}?t=${encodeURIComponen
 let poll = 0, tickT = 0;
 async function goGame(gid, view) {
   unsub(); S.screen = 'game'; S.gameId = gid; S.sel = [];
-  if (!S.players.length || S.tableId == null) {
-    const { data: g } = await sb.from('games').select('table_id').eq('id', gid).single(); S.tableId = g.table_id;
-    const { data: pl } = await sb.rpc('table_players', { p_table: S.tableId }); S.players = pl || [];
-  }
+  if (S.tableId == null) { const { data: g } = await sb.from('games').select('table_id').eq('id', gid).single(); S.tableId = g.table_id; }
+  { const { data: pl } = await sb.rpc('table_players', { p_table: S.tableId }); S.players = pl || []; } // bots are seated at start
   if (view) setView(view); else await refresh();
   chans.push(sb.channel('game-' + gid).on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'games', filter: `id=eq.${gid}` }, () => refresh()).subscribe());
   clearInterval(poll); poll = setInterval(() => { if (S.screen === 'game' && S.view?.phase !== 'over') refresh(); }, 5000);
