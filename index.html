@@ -436,7 +436,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.l){S.lang=b.dataset.l;vStop();render();return}
  if(b.dataset.t!==undefined&&V.open){vStop();V.open=false}
- if(b.dataset.t!==undefined){if(+b.dataset.t===5){save();location.href='online.html';return}S.tab=+b.dataset.t;render();return}
+ if(b.dataset.t!==undefined){if(+b.dataset.t===5){save();if(/github\.io$|^localhost$/.test(location.hostname)||location.protocol==='capacitor:')location.href='online.html';else window.open('https://suramahjong.github.io/online.html','_blank','noopener');return}S.tab=+b.dataset.t;render();return}
  if(b.dataset.o!==undefined){S.open=+b.dataset.o;render();scrollTo(0,0);return}
  if(b.id==='backL'){S.open=null;render();return}
  if(b.dataset.q!==undefined){const k=`l${S.open}q${b.dataset.q}`;if(S.done[k]!==undefined)return;const a=+b.dataset.a;S.done[k]=a;if(a===LESSONS[S.open].q[+b.dataset.q].c)S.pts+=10;render();return}
