@@ -112,7 +112,8 @@ async function loadMe() {
     const ids = (my || []).map(x => x.table_id);
     if (ids.length) {
       const { data: g } = await sb.from('games').select('id,table_id,status,started_at').in('table_id', ids).neq('status', 'finished').order('started_at', { ascending: false }).limit(1);
-      if (g && g[0]) { S.tableId = g[0].table_id; return goGame(g[0].id); }
+      let left = false; try { left = !!(g && g[0] && localStorage.getItem('sura_left_' + g[0].id)); } catch (x) {}
+      if (g && g[0] && !left) { S.tableId = g[0].table_id; return goGame(g[0].id); }
     }
   } catch (e) {}
   goHall();
@@ -432,7 +433,7 @@ function renderGame() {
     ${v.revealed ? `<div class="lbl">${t.hands}</div>${v.revealed.map((hh, i) => `<div><div class="muted">${esc(pname(i))}</div><div class="row" style="gap:2px;flex-wrap:wrap">${hh.slice().sort((a, b) => ORD(a) - ORD(b)).map(k => tileImg(k, 'xs')).join('')}</div></div>`).join('')}` : ''}
     <button class="btn" id="toHall">${t.again}</button></div>` : '';
   const wb = v.wall_count;
-  $app.innerHTML = `<div class="wrap col" style="gap:10px;padding-bottom:24px">${header()}
+  $app.innerHTML = `<div class="wrap col" style="gap:10px;padding-bottom:24px">${header(v.phase !== 'over' ? `<button class="ghost" id="leaveG" style="min-height:36px;font-size:13px;padding:0 12px">${{en:'Leave game',es:'Salir',ru:'Выйти из партии'}[S.lang]}</button>` : '')}
     <div class="gtab3"><div class="gfloor"><div class="gwt">${backs(Math.min(16, Math.ceil(wb / 8)))}</div><div class="gwl">${backs(Math.min(9, Math.ceil(wb / 14)))}</div><div class="gwr">${backs(Math.min(9, Math.ceil(wb / 14)))}</div></div>
       ${oppBox(rel(2), 'go2')}${oppBox(rel(3), 'go3')}${oppBox(rel(1), 'go1')}
       <div class="gcen">${last ? `<div class="glast">${tileImg(last.k)}<small>${esc(pname(last.from))}</small></div>` : ''}<div class="gpile">${pile}</div><div class="gw">${t.wall(wb)}</div></div></div>
@@ -454,6 +455,11 @@ document.addEventListener('click', e => {
   if (b.id === 'quick') return quickGame();
   if (b.id === 'mk') return createPrivate();
   if (b.id === 'toHall') return goHall();
+  if (b.id === 'leaveG') {
+    if (!confirm({en:'Leave this game? With bots only, the game ends.',es:'¿Salir de la partida? Si solo hay bots, la partida termina.',ru:'Выйти из партии? Если за столом только боты, партия закончится.'}[S.lang])) return;
+    const gid = S.gameId; try { localStorage.setItem('sura_left_' + gid, '1'); } catch (x) {}
+    sb.rpc('leave_game', { p_game: gid }).then(() => {}, () => {}); return goHall();
+  }
   if (b.id === 'go') return startGame();
   if (b.id === 'lv') return leaveTable();
   if (b.dataset.gp !== undefined) { const h = +b.dataset.gp; PICK = PICK.includes(h) ? PICK.filter(x => x !== h) : [...PICK, h].slice(-2); try { localStorage.setItem('sura_pick_' + S.gameId, JSON.stringify(PICK)); } catch (x) {} return render(); }
@@ -515,7 +521,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224k';
+const APP_VERSION = '20261224l';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
