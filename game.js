@@ -604,5 +604,5 @@ function cardTab(lg,t){let lastC='';const C={ru:['Учебная карта','К
  const c=C||[t.cardT,t.cardIntro,t.cardNote];
  return `<h2 style="font-size:32px;margin-bottom:8px">${c[0]}</h2><p class="note">${c[1]}</p><div class="gcard" style="margin-top:12px">${HANDS.map(H=>{const hd=H.cat!==lastC?`<div class="gcat">${CAT[H.cat][lg]||CAT[H.cat].en}</div>`:'';lastC=H.cat;return hd+`<div class="grow"><b>${H.id}</b><span class="gl"><span>${H.cl.map(([x,k])=>`<span style="color:${COL[k]}">${x}</span>`).join(' ')}</span><small>${H.d[lg]||H.d.en}</small></span><span class="gv">${H.conc?'C':'X'} · ${H.val}</span></div>`}).join('')}</div><p class="note">${c[2]}</p>`}
 function ensureCSS(){if(!document.getElementById('gmCSS')){const s=document.createElement('style');s.id='gmCSS';s.textContent=CSS;document.head.appendChild(s)}}
-window.SMAG={cardTab:(lg,t)=>{ensureCSS();return cardTab(lg,t)},mount,_t:{get G(){return G},HANDS,VARS,evalHand,isMJ,chooseDiscard,pickN,makeWall,tally,away}};
+window.SMAG={cardTab:(lg,t)=>{ensureCSS();return cardTab(lg,t)},mount,_t:{get G(){return G},HANDS,VARS,CAT,COL,evalHand,isMJ,chooseDiscard,pickN,makeWall,tally,away}};
 })();

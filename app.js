@@ -193,7 +193,7 @@ const link = () => `${location.origin}${location.pathname}?t=${encodeURIComponen
 // ---------- Game ----------
 let poll = 0, tickT = 0;
 async function goGame(gid, view) {
-  unsub(); S.screen = 'game'; S.gameId = gid; S.sel = []; ORDER = null; lastHand = [];
+  unsub(); S.screen = 'game'; S.gameId = gid; S.sel = []; ORDER = null; lastHand = []; PICK = []; CARD_OPEN = null;
   if (S.tableId == null) { const { data: g } = await sb.from('games').select('table_id').eq('id', gid).single(); S.tableId = g.table_id; }
   { const { data: pl } = await sb.rpc('table_players', { p_table: S.tableId }); S.players = pl || []; } // bots are seated at start
   if (view) setView(view); else await refresh();
@@ -273,6 +273,25 @@ const CO = {
   es: { coach: 'Ayuda', near: 'Manos más cercanas de la carta', away: n => n ? `faltan ${n}` : '¡completa!', sugD: 'El punto bajo una ficha es el descarte sugerido.', sugP: 'Los puntos marcan tres fichas que puedes pasar.', canMJ: 'Esta ficha completa tu mano: ¡pulsa Mahjong!', canCall: 'Puedes tomar esta ficha para un grupo expuesto.', sort: '↺ Ordenar', you: 'Tú', newT: 'la ficha nueva brilla' },
 };
 const C = () => CO[S.lang];
+const CARD_TX = {
+  en: { h: 'Practice card', pick: 'Tap one or two hands you will build.', yours: 'Your hands', none: 'Choose a hand on the card below', colors: 'Colours are not suits: one colour = one suit, different colours = different suits. You choose which.', away: n => n ? `${n} to go` : 'complete!' },
+  ru: { h: 'Учебная карточка', pick: 'Нажмите на одну или две руки, которые будете собирать.', yours: 'Ваши руки', none: 'Выберите руку на карточке ниже', colors: 'Цвета — не масти: один цвет = одна масть, разные цвета = разные масти. Какую масть взять, решаете вы.', away: n => n ? `не хватает ${n}` : 'собрана!' },
+  es: { h: 'Carta de práctica', pick: 'Toca una o dos manos que vas a formar.', yours: 'Tus manos', none: 'Elige una mano en la carta de abajo', colors: 'Los colores no son palos: un color = un palo, colores distintos = palos distintos. Tú eliges cuál.', away: n => n ? `faltan ${n}` : '¡completa!' },
+};
+let PICK = [], CARD_OPEN = null;
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ccard')) CARD_OPEN = e.target.open; }, true);
+const SM = () => window.SMAG && window.SMAG._t;
+const lineOf = h => { const H = SM().HANDS[h]; return H.cl.map(([t, c]) => `<span style="color:${SM().COL[c]}">${esc(t)}</span>`).join(' '); };
+function cardBox(v) {
+  if (!SM()) return '';
+  const X = CARD_TX[S.lang], lg = S.lang, Hs = SM().HANDS, per = {};
+  if (v.hint) SM().evalHand(v.my_hand.map(k => ({ k })), v.exposures[v.my_seat]).forEach(x => { if (per[x.v.h] === undefined) per[x.v.h] = x.a; });
+  let lastC = '';
+  const rows = Hs.map((H, h) => { const head = H.cat !== lastC ? `<div class="ccat">${esc((SM().CAT[H.cat] || {})[lg] || H.cat)}</div>` : ''; lastC = H.cat;
+    return head + `<button class="crow ${PICK.includes(h) ? 'on' : ''}" data-gp="${h}" aria-pressed="${PICK.includes(h)}"><b>${esc(H.id)}</b><span class="cl"><span>${lineOf(h)}</span><small>${esc((H.d || {})[lg] || '')}</small></span><span class="cv">${H.conc ? 'C' : 'X'} · ${H.val}${per[h] !== undefined ? `<small>${X.away(per[h])}</small>` : ''}</span></button>`; }).join('');
+  const open = CARD_OPEN ?? (['charleston', 'vote', 'court'].includes(v.phase) || !PICK.length);
+  return `<details class="card ccard" ${open ? 'open' : ''}><summary>${X.h}${PICK.length ? ` — ${X.yours}: ${PICK.map(h => Hs[h].id).join(', ')}` : ''}</summary><p class="muted" style="margin:6px 0">${X.pick}</p>${rows}<p class="muted" style="font-size:13px">${X.colors}</p></details>`;
+}
 const backs = n => '<i></i>'.repeat(Math.max(0, n));
 function oppBox(seat, cls) {
   const v = S.view; const on = v.phase === 'play' && v.turn === seat && v.stage !== 'claim';
@@ -348,11 +367,11 @@ function renderGame() {
     <div class="gtab3"><div class="gfloor"><div class="gwt">${backs(Math.min(16, Math.ceil(wb / 8)))}</div><div class="gwl">${backs(Math.min(9, Math.ceil(wb / 14)))}</div><div class="gwr">${backs(Math.min(9, Math.ceil(wb / 14)))}</div></div>
       ${oppBox(rel(2), 'go2')}${oppBox(rel(3), 'go3')}${oppBox(rel(1), 'go1')}
       <div class="gcen">${last ? `<div class="glast">${tileImg(last.k)}<small>${esc(pname(last.from))}</small></div>` : ''}<div class="gpile">${pile}</div><div class="gw">${t.wall(wb)}</div></div></div>
-    <div class="gme ${myOn ? 'on' : ''}"><div class="gmetop"><span>${C().you} · ${t.seatN[me]}</span><button class="gsort" id="sort">${C().sort}</button></div>
+    <div class="gme ${myOn ? 'on' : ''}"><div class="gmetop"><span class="gmine">${PICK.length && SM() ? PICK.map(h => `<b>${esc(SM().HANDS[h].id)}</b> ${lineOf(h)}`).join(' · ') : `${C().you} · ${t.seatN[me]}`}</span><button class="gsort" id="sort">${C().sort}</button></div>
       ${myExp ? `<div class="gexp" style="margin-bottom:8px">${myExp}</div>` : ''}
       <div class="grack">${hand.map(x => `<button class="${S.sel.includes(x.i) ? 'sel' : ''} ${x.i === newIdx ? 'nw' : ''} ${isSug(x.k) && selMax ? 'sug' : ''}" data-i="${x.i}" data-k="${esc(x.k)}" aria-label="${esc(tname(x.k))}" aria-pressed="${S.sel.includes(x.i)}">${tileImg(x.k)}</button>`).join('')}</div>
       <p class="gmsg" role="status" aria-live="polite">${status}</p><div class="gact">${actions}</div></div>
-    ${coachBox(v)}${over}</div>`;
+    ${v.phase !== 'over' ? cardBox(v) : ''}${coachBox(v)}${over}</div>`;
 }
 
 // ---------- events ----------
@@ -367,6 +386,7 @@ document.addEventListener('click', e => {
   if (b.id === 'toHall') return goHall();
   if (b.id === 'go') return startGame();
   if (b.id === 'lv') return leaveTable();
+  if (b.dataset.gp !== undefined) { const h = +b.dataset.gp; PICK = PICK.includes(h) ? PICK.filter(x => x !== h) : [...PICK, h].slice(-2); return render(); }
   if (b.id === 'sort') { ORDER = (S.view?.my_hand || []).slice().sort((a, c) => ORD(a) - ORD(c)); return render(); }
   if (b.id === 'cp') { navigator.clipboard?.writeText(link()).then(() => toast(T().copied), () => {}); return; }
   if (b.dataset.i !== undefined && S.screen === 'game') {
