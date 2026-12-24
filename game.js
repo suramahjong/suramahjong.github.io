@@ -492,13 +492,13 @@ async function askHelper(q,extra=''){
  if(CHAT_AC===ac){chatBusy=false;CHAT_AC=null}if(G.gid===gid)chatDraw();
 }
 let DRAG=null,SUPP=0;
-function pdown(e){const b=e.target.closest('.grack[data-me] button[data-gt]');if(!b||!MAIN.contains(b)||!G||G.phase==='over')return;DRAG={b,x:e.clientX,y:e.clientY,on:false}}
-function pmove(e){if(!DRAG)return;const b=DRAG.b;
+function pdown(e){if(e.pointerType==='touch')return;const b=e.target.closest('.grack[data-me] button[data-gt]');if(!b||!MAIN.contains(b)||!G||G.phase==='over')return;DRAG={b,x:e.clientX,y:e.clientY,on:false}}
+function pmove(e){if(!DRAG||e.pointerType==='touch')return;const b=DRAG.b;
  if(!DRAG.on){if(Math.hypot(e.clientX-DRAG.x,e.clientY-DRAG.y)<8)return;DRAG.on=true;const r=b.getBoundingClientRect();const c=b.cloneNode(true);c.className='gclone';c.style.width=r.width+'px';document.body.appendChild(c);DRAG.c=c;DRAG.w=r.width;DRAG.h=r.height;b.classList.add('ph')}
  e.preventDefault();DRAG.c.style.left=(e.clientX-DRAG.w/2)+'px';DRAG.c.style.top=(e.clientY-DRAG.h/2)+'px';
  const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.grack[data-me] button[data-gt]');
  if(el&&el!==b){const r=el.getBoundingClientRect();el.parentNode.insertBefore(b,e.clientX<r.left+r.width/2?el:el.nextSibling)}}
-function pup(){if(!DRAG)return;const d=DRAG;DRAG=null;if(!d.on)return;d.c.remove();d.b.classList.remove('ph');
+function pup(e){if(!DRAG||(e&&e.pointerType==='touch'))return;const d=DRAG;DRAG=null;if(!d.on)return;d.c.remove();d.b.classList.remove('ph');
  const rk=MAIN.querySelector('.grack[data-me]');if(rk)G.order=[...rk.querySelectorAll('button[data-gt]')].map(x=>+x.dataset.gt);SUPP=Date.now();draw()}
 function click(e){
  const b=e.target.closest('button');
@@ -574,7 +574,7 @@ const CSS=`.gwho{font-weight:700;margin:10px 0 4px}.gwin{display:flex;flex-wrap:
 .btn.mj{background:#b3261e}.btn[disabled]{opacity:.45;cursor:default}
 .gme{background:#5a3a1f;color:#f3efe2;border-radius:14px;padding:8px 8px 12px;box-shadow:inset 0 -6px 0 #3e2712}.gme .gexp{margin:6px 0 8px}
 .grack{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:6px}.grack .tile{--w:clamp(30px,6.3vw,52px)}
-.grack button{touch-action:none;user-select:none;-webkit-user-select:none;background:none;padding:0;min-height:0;border-radius:8px;transition:transform .15s;position:relative}
+.grack button{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;background:none;padding:0;min-height:0;border-radius:8px;transition:transform .15s;position:relative}
 .grack button.sel{transform:translateY(-10px)}.grack button.sel .tile{outline:3px solid #e7c46a;border-radius:7px}
 .grack button.nw .tile img{filter:drop-shadow(0 0 5px #ffe58a) drop-shadow(0 0 2px #ffe58a)}
 .grack button.sug::after{content:'';position:absolute;left:50%;bottom:-8px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:#e7c46a}
@@ -593,7 +593,10 @@ const CSS=`.gwho{font-weight:700;margin:10px 0 4px}.gwin{display:flex;flex-wrap:
 function mount(el,api){
  API=api;
  if(EL!==el){EL=el;el.innerHTML='<div class="gm"><div class="gmain"></div><div class="gchat"><h3 class="gct"></h3><p class="gci"></p><div class="gclog"></div><div class="gcrow"><input type="text" maxlength="400"><button class="btn" data-gs="1"></button></div><div class="gcc"></div></div></div>';
-  MAIN=el.querySelector('.gmain');el.addEventListener('click',click);el.addEventListener('change',change);el.addEventListener('keydown',keydown);el.addEventListener('pointerdown',pdown);window.addEventListener('pointermove',pmove,{passive:false});window.addEventListener('pointerup',pup);window.addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&G.pileOpen&&MAIN){const b=MAIN.querySelector('[data-g=pileX]');if(b)b.click()}});window.addEventListener('pointercancel',pup)}
+  MAIN=el.querySelector('.gmain');el.addEventListener('click',click);el.addEventListener('change',change);el.addEventListener('keydown',keydown);el.addEventListener('pointerdown',pdown);window.addEventListener('pointermove',pmove,{passive:false});window.addEventListener('pointerup',pup);window.addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&G.pileOpen&&MAIN){const b=MAIN.querySelector('[data-g=pileX]');if(b)b.click()}});window.addEventListener('pointercancel',pup);
+  el.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const x=e.touches[0];DRAG=null;const b=e.target.closest('.grack[data-me] button[data-gt]');if(!b||!MAIN.contains(b)||!G||G.phase==='over')return;DRAG={b,x:x.clientX,y:x.clientY,on:false}},{passive:true});
+  window.addEventListener('touchmove',e=>{if(!DRAG)return;e.preventDefault();const x=e.touches[0];const d=DRAG;DRAG.t=1;pmove({clientX:x.clientX,clientY:x.clientY,preventDefault(){}})},{passive:false});
+  window.addEventListener('touchend',()=>pup());window.addEventListener('touchcancel',()=>pup())}
  if(!document.getElementById('gmCSS')){const s=document.createElement('style');s.id='gmCSS';s.textContent=CSS;document.head.appendChild(s)}
  getSample();
  if(!G)start();draw();chatDraw();

@@ -524,11 +524,11 @@ document.addEventListener('click', e => {
 });
 // drag tiles on your rack to arrange them (like the main game)
 let DRAG = null, SUPP = 0;
-document.addEventListener('pointerdown', e => {
+const dragDown = e => {
   const b = e.target.closest('.grack button[data-k]'); if (!b || S.screen !== 'game') return;
   DRAG = { b, x: e.clientX, y: e.clientY, on: false };
-});
-window.addEventListener('pointermove', e => {
+};
+const dragMove = e => {
   if (!DRAG) return; const b = DRAG.b;
   if (!DRAG.on) {
     if (Math.hypot(e.clientX - DRAG.x, e.clientY - DRAG.y) < 8) return;
@@ -540,7 +540,7 @@ window.addEventListener('pointermove', e => {
   DRAG.c.style.left = (e.clientX - DRAG.w / 2) + 'px'; DRAG.c.style.top = (e.clientY - DRAG.h / 2) + 'px';
   const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('.grack button[data-k]');
   if (el && el !== b) { const r = el.getBoundingClientRect(); el.parentNode.insertBefore(b, e.clientX < r.left + r.width / 2 ? el : el.nextSibling); }
-}, { passive: false });
+};
 const endDrag = () => {
   if (!DRAG) return; const d = DRAG; DRAG = null; if (!d.on) return;
   d.c.remove(); d.b.classList.remove('ph');
@@ -548,7 +548,15 @@ const endDrag = () => {
   SUPP = Date.now();
   if (d.pendView) setView(d.pendView); else render();
 };
-window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag);
+// mouse/pen use pointer events; fingers use touch events (iPhone Safari can cancel pointer drags and scroll instead)
+const isTouch = e => e.pointerType === 'touch';
+document.addEventListener('pointerdown', e => { if (!isTouch(e)) dragDown(e); });
+window.addEventListener('pointermove', e => { if (!isTouch(e)) dragMove(e); }, { passive: false });
+window.addEventListener('pointerup', e => { if (!isTouch(e)) endDrag(); });
+window.addEventListener('pointercancel', e => { if (!isTouch(e)) endDrag(); });
+document.addEventListener('touchstart', e => { if (e.touches.length === 1) { const t = e.touches[0]; dragDown({ target: e.target, clientX: t.clientX, clientY: t.clientY }); } }, { passive: true });
+window.addEventListener('touchmove', e => { if (!DRAG) return; e.preventDefault(); const t = e.touches[0]; dragMove({ clientX: t.clientX, clientY: t.clientY, preventDefault() {} }); }, { passive: false });
+window.addEventListener('touchend', endDrag); window.addEventListener('touchcancel', endDrag);
 document.addEventListener('change', e => {
   if (e.target.id === 'gtm') { const n = +e.target.value; S.turn = n; try { localStorage.setItem('sura_turn', String(n)); } catch (x) {} act({ action: 'time', seconds: n }); }
 });
@@ -560,7 +568,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224n';
+const APP_VERSION = '20261224p';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
