@@ -208,7 +208,7 @@ function setView(v) {
   render();
   // take the tile from the wall by yourself, like the practice game
   if (v.phase === 'play' && v.stage === 'draw' && v.turn === v.my_seat && !S.busy) {
-    const key = 'd' + v.wall_count; if (S.autoDrew !== key) { S.autoDrew = key; setTimeout(() => { if (S.view === v) act({ action: 'draw' }); }, 500); }
+    const key = 'd' + v.wall_count; if (S.autoDrew !== key) { S.autoDrew = key; setTimeout(() => { const w = S.view; if (w && w.phase === 'play' && w.stage === 'draw' && w.turn === w.my_seat) act({ action: 'draw' }); else S.autoDrew = null; }, 500); }
   }
   clearTimeout(tickT);
   if (v.claim?.deadline) { const ms = v.claim.deadline - Date.now(); tickT = setTimeout(refresh, Math.max(300, ms + 400)); }
@@ -492,7 +492,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224g';
+const APP_VERSION = '20261224h';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
