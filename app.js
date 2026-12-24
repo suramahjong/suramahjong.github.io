@@ -74,7 +74,7 @@ const TILE_NAME = {
 };
 
 // ---------- state ----------
-const S = { lang: 'en', screen: 'boot', me: null, filter: 'all', tables: [], online: 1, tableId: null, table: null, players: [], gameId: null, view: null, sel: [], busy: false, mode: 'fair' };
+const S = { lang: 'en', screen: 'boot', me: null, filter: 'all', tables: [], online: 1, tableId: null, table: null, players: [], gameId: null, view: null, sel: [], busy: false, mode: 'learning' };
 try { S.lang = localStorage.getItem('sura_lang') || (navigator.language || 'en').slice(0, 2); } catch (e) {}
 if (!TX[S.lang]) S.lang = 'en';
 const T = () => TX[S.lang];
@@ -147,7 +147,7 @@ async function quickGame() {
   const t = S.tables.find(x => x.status === 'waiting' && x.level === lv && x.filled.length < 4);
   try {
     if (t) { await sb.rpc('join_table', { p_table: t.id }).then(r => { if (r.error) throw r.error; }); return goRoom(t.id); }
-    const { data, error } = await sb.rpc('create_table', { p_name: `${T().quick} · ${S.me.name}`, p_kind: 'public', p_level: lv, p_mode: 'fair', p_turn_seconds: 20, p_fill_bots: true });
+    const { data, error } = await sb.rpc('create_table', { p_name: `${T().quick} · ${S.me.name}`, p_kind: 'public', p_level: lv, p_mode: lv === 'beginner' ? 'learning' : 'fair', p_turn_seconds: 20, p_fill_bots: true });
     if (error) throw error; goRoom(data.id);
   } catch (e) { toast(errText(e)); }
 }
@@ -267,35 +267,59 @@ function renderRoom() {
     ${isHost ? `<button class="btn" id="go" ${S.busy ? 'disabled' : ''}>${t.start}</button><p class="muted" style="margin:-6px 0 0;text-align:center">${t.startSub}</p>` : `<p class="muted" style="text-align:center">${t.waitHost}</p>`}
     <button class="ghost" id="lv">${t.leave}</button></div>`;
 }
-function oppBox(seat, pos) {
-  const v = S.view, t = T(); const on = v.phase === 'play' && v.turn === seat && v.stage !== 'claim';
-  const exps = v.exposures[seat].map(e => `<span class="row" style="gap:1px">${e.t.map(k => tileImg(k, 'xs')).join('')}</span>`).join('');
-  return `<div style="grid-area:${pos};display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:12px;background:${on ? '#ffffff26' : 'transparent'};outline:${on ? '2px solid #F6E4DF' : 'none'}">
-    <span class="pill" style="font-size:12px;padding:3px 10px;white-space:nowrap">${esc(pname(seat))} · ${v.hand_counts[seat]}</span>
-    <div class="row" style="gap:4px;flex-wrap:wrap;justify-content:center">${exps}</div></div>`;
+const CO = {
+  en: { coach: 'Coach', near: 'Closest hands on the card', away: n => n ? `${n} to go` : 'complete!', sugD: 'The dot under a tile is the suggested discard.', sugP: 'Dots mark three tiles you can safely pass.', canMJ: 'This tile completes your hand — tap Mahjong!', canCall: 'You can take this tile for an exposed group.', sort: '↺ Sort', you: 'You', newT: 'new tile glows' },
+  ru: { coach: 'Подсказка', near: 'Ближайшие руки с карточки', away: n => n ? `не хватает ${n}` : 'собрана!', sugD: 'Точка под плиткой — что лучше сбросить.', sugP: 'Точками отмечены три плитки, которые можно отдать.', canMJ: 'Эта плитка завершает вашу руку — жмите «Маджонг!»', canCall: 'Эту плитку можно взять в открытую группу.', sort: '↺ По порядку', you: 'Вы', newT: 'новая плитка подсвечена' },
+  es: { coach: 'Ayuda', near: 'Manos más cercanas de la carta', away: n => n ? `faltan ${n}` : '¡completa!', sugD: 'El punto bajo una ficha es el descarte sugerido.', sugP: 'Los puntos marcan tres fichas que puedes pasar.', canMJ: 'Esta ficha completa tu mano: ¡pulsa Mahjong!', canCall: 'Puedes tomar esta ficha para un grupo expuesto.', sort: '↺ Ordenar', you: 'Tú', newT: 'la ficha nueva brilla' },
+};
+const C = () => CO[S.lang];
+const backs = n => '<i></i>'.repeat(Math.max(0, n));
+function oppBox(seat, cls) {
+  const v = S.view; const on = v.phase === 'play' && v.turn === seat && v.stage !== 'claim';
+  const exps = v.exposures[seat].map(e => `<span class="grp">${e.t.map(k => tileImg(k, 'xs')).join('')}</span>`).join('');
+  return `<div class="gopp ${cls}"><div class="gpill ${on ? 'on' : ''}"><b>${esc(pname(seat))}</b><small>${T().seatN[seat]} · ${v.hand_counts[seat]}</small><div class="gback">${backs(Math.min(14, v.hand_counts[seat]))}</div></div>${exps ? `<div class="gexp">${exps}</div>` : ''}</div>`;
 }
+function coachBox(v) {
+  const h = v.hint; if (!h || v.phase === 'over') return '';
+  const have = {}; v.my_hand.forEach(k => have[k] = (have[k] || 0) + 1); v.exposures[v.my_seat].forEach(e => e.t.forEach(k => have[k] = (have[k] || 0) + 1));
+  const rows = h.hands.map(x => { const left = { ...have }; let J = left.j || 0;
+    const grp = x.g.map(([k, n]) => `<span class="grp">${Array.from({ length: n }, () => { if (left[k] > 0) { left[k]--; return tileImg(k, 'xs'); } if (n >= 3 && J > 0) { J--; return tileImg('j', 'xs'); } return `<span class="miss">${tileImg(k, 'xs')}</span>`; }).join('')}</span>`).join('');
+    return `<div class="tgt"><b>${esc(x.id)}</b>${grp}<small>${C().away(x.away)} · ${x.val}</small></div>`; }).join('');
+  let tip = '';
+  if (v.phase === 'play' && v.stage === 'claim' && h.canMJ) tip = C().canMJ; else if (v.phase === 'play' && v.stage === 'claim' && h.canCall) tip = C().canCall;
+  else if (h.suggest.length === 1) tip = C().sugD; else if (h.suggest.length === 3) tip = C().sugP;
+  return `<div class="coach"><h3>💡 ${C().coach}</h3><div class="lbl">${C().near}</div>${rows}${tip ? `<p class="muted" style="margin:4px 0 0">${tip}</p>` : ''}</div>`;
+}
+let lastHand = [], newIdx = -1, sortMode = 1;
 function renderGame() {
   const v = S.view, t = T(); if (!v) { $app.innerHTML = `<div class="wrap">${header()}<p class="muted">…</p></div>`; return; }
-  const me = v.my_seat, rel = d => (me + d) % 4; // right, across, left = me+1, me+2, me+3
-  const waitingMe = v.waiting_for.includes(me);
-  const hand = v.my_hand.map((k, i) => ({ k, i })).sort((a, b) => ORD(a.k) - ORD(b.k) || a.i - b.i);
+  const me = v.my_seat, rel = d => (me + d) % 4;
+  const waitingMe = v.waiting_for.includes(me), h = v.hint || {};
+  // which tile just arrived (draw or pass)
+  if (v.my_hand.join() !== lastHand.join()) { const cnt = {}; lastHand.forEach(k => cnt[k] = (cnt[k] || 0) + 1); newIdx = -1;
+    if (lastHand.length && v.my_hand.length === lastHand.length + 1) v.my_hand.forEach((k, i) => { if (cnt[k] > 0) cnt[k]--; else newIdx = i; });
+    lastHand = v.my_hand.slice(); }
+  const hand = v.my_hand.map((k, i) => ({ k, i })); if (sortMode) hand.sort((a, b) => ORD(a.k) - ORD(b.k) || a.i - b.i);
+  const sugLeft = {}; (h.suggest || []).forEach(k => sugLeft[k] = (sugLeft[k] || 0) + 1);
+  const isSug = k => { if (sugLeft[k] > 0) { sugLeft[k]--; return true; } return false; };
   const last = v.discards[v.discards.length - 1];
-  const pile = v.discards.slice(-30).map(d => tileImg(d.k, 'xs')).join('');
+  const pile = v.discards.slice(-25, -1).map(d => tileImg(d.k, 'xs')).join('');
   let status = '', actions = '', selMax = 0, noJ = false;
   if (v.phase === 'charleston') { status = waitingMe ? t.pass3(t.dir[v.dir]) : t.waitOthers; if (waitingMe) { selMax = 3; noJ = true; actions = `<button class="btn" data-a="pass" ${S.sel.length === 3 ? '' : 'disabled'}>${t.passBtn}</button>`; } }
   else if (v.phase === 'vote') { status = waitingMe ? t.voteQ : t.waitOthers; if (waitingMe) actions = `<button class="btn" data-a="voteY">${t.yes}</button><button class="ghost" data-a="voteN">${t.no}</button>`; }
   else if (v.phase === 'court') { status = waitingMe ? t.courtQ : t.waitOthers; if (waitingMe) { selMax = 3; noJ = true; actions = `<button class="btn" data-a="court">${t.offer(S.sel.length)}</button>`; } }
   else if (v.phase === 'play') {
     if (v.stage === 'claim' && v.claim) {
-      const left = v.claim.deadline ? Math.max(0, Math.ceil((v.claim.deadline - Date.now()) / 1000)) : 0;
-      if (waitingMe) { status = t.claimQ(esc(pname(v.claim.from)), esc(tname(v.claim.tile))) + (left ? ` · ${t.secs(left)}` : '');
-        actions = `<button class="btn" data-a="cMJ">${t.mj}</button><button class="pinkb" data-a="cCall">${t.call}</button><button class="ghost" data-a="cPass">${t.passC}</button>`; }
+      const ms = v.claim.deadline ? Math.max(0, v.claim.deadline - Date.now()) : 0;
+      if (waitingMe) { status = t.claimQ(esc(pname(v.claim.from)), esc(tname(v.claim.tile)));
+        actions = `<button class="btn mj ${h.canMJ ? 'pulse' : ''}" data-a="cMJ">${t.mj}</button><button class="pinkb ${h.canCall ? 'pulse' : ''}" data-a="cCall">${t.call}</button><button class="ghost" data-a="cPass">${t.passC}</button>` +
+          (ms ? `<div class="gtimer"><i style="animation-duration:${ms}ms"></i></div>` : ''); }
       else status = t.waitOthers;
     } else if (v.turn === me && v.stage === 'draw') { status = t.yourTurnDraw; actions = `<button class="btn" data-a="draw">${t.draw}</button>`; }
     else if (v.turn === me && v.stage === 'discard') {
       status = t.yourTurnDisc; selMax = 1;
       const xo = []; v.exposures.forEach((es, o) => es.forEach((e, gi) => { if (e.t.includes('j') && v.my_hand.includes(e.k)) xo.push({ o, gi, k: e.k }); }));
-      actions = `<button class="btn" data-a="disc" ${S.sel.length === 1 ? '' : 'disabled'}>${t.discard}</button><button class="pinkb" data-a="mj">${t.mj}</button>` +
+      actions = `<button class="btn" data-a="disc" ${S.sel.length === 1 ? '' : 'disabled'}>${t.discard}</button><button class="btn mj ${h.canMJ ? 'pulse' : ''}" data-a="mj">${t.mj}</button>` +
         xo.map(x => `<button class="ghost" data-x="${x.o},${x.gi}">🃏 ${esc(t.xchOpt(pname(x.o), tname(x.k)))}</button>`).join('');
     } else status = t.turnOf(esc(pname(v.turn)));
   } else if (v.phase === 'over') {
@@ -303,23 +327,23 @@ function renderGame() {
     status = r.draw ? t.wallGame : r.w === me ? t.youWon(H) : t.won(esc(pname(r.w)), H);
     if (r.jokerless) status += ` (${t.jokerless})`;
   }
-  const S_ = S; S_.selMax = selMax; S_.noJ = noJ;
-  const myExp = v.exposures[me].map(e => `<span class="row" style="gap:1px">${e.t.map(k => tileImg(k, 'sm')).join('')}</span>`).join('');
+  S.selMax = selMax; S.noJ = noJ;
+  const myExp = v.exposures[me].map(e => `<span class="grp">${e.t.map(k => tileImg(k, 'sm')).join('')}</span>`).join('');
+  const myOn = v.phase === 'play' && v.turn === me && v.stage === 'discard';
   const over = v.phase === 'over' ? `<div class="card col"><b class="serif" style="font-size:26px">${t.over}</b>
     ${v.result?.pay ? `<div class="lbl">${t.pays}</div>${v.result.pay.map((p, i) => `<div class="row"><span style="flex:1">${esc(pname(i))}</span><b style="color:${p >= 0 ? 'var(--sage)' : 'var(--bad)'}">${p > 0 ? '+' : ''}${p}</b></div>`).join('')}` : ''}
-    ${v.revealed ? `<div class="lbl">${t.hands}</div>${v.revealed.map((h, i) => `<div><div class="muted">${esc(pname(i))}</div><div class="row" style="gap:2px;flex-wrap:wrap">${h.slice().sort((a, b) => ORD(a) - ORD(b)).map(k => tileImg(k, 'xs')).join('')}</div></div>`).join('')}` : ''}
+    ${v.revealed ? `<div class="lbl">${t.hands}</div>${v.revealed.map((hh, i) => `<div><div class="muted">${esc(pname(i))}</div><div class="row" style="gap:2px;flex-wrap:wrap">${hh.slice().sort((a, b) => ORD(a) - ORD(b)).map(k => tileImg(k, 'xs')).join('')}</div></div>`).join('')}` : ''}
     <button class="btn" id="toHall">${t.again}</button></div>` : '';
-  $app.innerHTML = `<div class="wrap col" style="gap:10px;padding-bottom:24px">${header(`<span class="pill">${t.wall(v.wall_count)}</span>`)}
-    <div style="background:var(--wood);border-radius:24px;padding:10px"><div style="background:radial-gradient(circle at 50% 45%,#3B8A5C,var(--felt2));border-radius:18px;padding:8px;display:grid;grid-template-areas:'. top .' 'left mid right';grid-template-columns:1fr 2fr 1fr;gap:6px;min-height:250px">
-      ${oppBox(rel(2), 'top')}${oppBox(rel(3), 'left')}${oppBox(rel(1), 'right')}
-      <div style="grid-area:mid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
-        ${last ? `<div class="row" style="gap:8px;color:#F8F3EC;font-size:13px">${tileImg(last.k)}<span>${esc(pname(last.from))}</span></div>` : ''}
-        <div class="row" style="gap:2px;flex-wrap:wrap;justify-content:center;max-width:100%">${pile}</div></div></div></div>
-    <div class="card" style="text-align:center;font-weight:600" role="status" aria-live="polite">${status}</div>
-    ${myExp ? `<div class="row" style="gap:6px;flex-wrap:wrap"><span class="lbl">${t.exposed}</span>${myExp}</div>` : ''}
-    <div style="background:#C9A46A;border-radius:16px;padding:14px 8px 10px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center">
-      ${hand.map(h => `<button class="tile ${S.sel.includes(h.i) ? 'sel' : ''}" style="background-image:url(tiles/${esc(h.k)}.webp);--tw:clamp(30px,6.6vw,44px)" data-i="${h.i}" aria-label="${esc(tname(h.k))}" aria-pressed="${S.sel.includes(h.i)}"></button>`).join('')}</div>
-    <div class="row" style="flex-wrap:wrap;justify-content:center">${actions}</div>${over}</div>`;
+  const wb = v.wall_count;
+  $app.innerHTML = `<div class="wrap col" style="gap:10px;padding-bottom:24px">${header()}
+    <div class="gtab3"><div class="gfloor"><div class="gwt">${backs(Math.min(16, Math.ceil(wb / 8)))}</div><div class="gwl">${backs(Math.min(9, Math.ceil(wb / 14)))}</div><div class="gwr">${backs(Math.min(9, Math.ceil(wb / 14)))}</div></div>
+      ${oppBox(rel(2), 'go2')}${oppBox(rel(3), 'go3')}${oppBox(rel(1), 'go1')}
+      <div class="gcen">${last ? `<div class="glast">${tileImg(last.k)}<small>${esc(pname(last.from))}</small></div>` : ''}<div class="gpile">${pile}</div><div class="gw">${t.wall(wb)}</div></div></div>
+    <div class="gme ${myOn ? 'on' : ''}"><div class="gmetop"><span>${C().you} · ${t.seatN[me]}</span><button class="gsort" id="sort">${C().sort}</button></div>
+      ${myExp ? `<div class="gexp" style="margin-bottom:8px">${myExp}</div>` : ''}
+      <div class="grack">${hand.map(x => `<button class="${S.sel.includes(x.i) ? 'sel' : ''} ${x.i === newIdx ? 'nw' : ''} ${isSug(x.k) && selMax ? 'sug' : ''}" data-i="${x.i}" aria-label="${esc(tname(x.k))}" aria-pressed="${S.sel.includes(x.i)}">${tileImg(x.k)}</button>`).join('')}</div>
+      <p class="gmsg" role="status" aria-live="polite">${status}</p><div class="gact">${actions}</div></div>
+    ${coachBox(v)}${over}</div>`;
 }
 
 // ---------- events ----------
@@ -334,6 +358,7 @@ document.addEventListener('click', e => {
   if (b.id === 'toHall') return goHall();
   if (b.id === 'go') return startGame();
   if (b.id === 'lv') return leaveTable();
+  if (b.id === 'sort') { sortMode = sortMode ? 0 : 1; return render(); }
   if (b.id === 'cp') { navigator.clipboard?.writeText(link()).then(() => toast(T().copied), () => {}); return; }
   if (b.dataset.i !== undefined && S.screen === 'game') {
     const i = +b.dataset.i, v = S.view; if (!S.selMax) return;
@@ -360,7 +385,6 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'codeF') joinByCode(document.getElementById('cd').value);
 });
 // claim countdown display
-setInterval(() => { if (S.screen === 'game' && S.view?.stage === 'claim' && S.view.claim?.deadline) render(); }, 1000);
 document.documentElement.lang = S.lang;
 if (location.hash === '#test') window.__sura = { S, goGame, goRoom, render };
 boot();
