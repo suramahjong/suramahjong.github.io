@@ -25,7 +25,7 @@ const TX = {
     err: { not_your_turn: 'It\'s not your turn yet.', no_jokers_in_charleston: 'Jokers can\'t be passed in the Charleston.', pass_three: 'Choose exactly 3 tiles.',
       not_mahjong: 'That\'s not Mahjong yet — check your hand against the card.', cannot_call: 'You can\'t call this tile: it doesn\'t complete a group of 3+ in your hand.',
       tile_not_in_hand: 'That tile isn\'t on your rack.', already_answered: 'You\'ve already answered.', premium_required: 'This needs Premium.', 'table full': 'This table is full.',
-      'table not found': 'No table with that code.', 'table already playing': 'That game has already started.', need_matching_tile: 'You need the matching tile for this joker.', busy_try_again: 'Busy — try again.', fallback: 'Something went wrong. Try again.' } },
+      'table not found': 'No table with that code.', 'table already playing': 'That game has already started.', need_matching_tile: 'You need the matching tile for this joker.', cannot_call_for_hand: 'Your chosen hand can\'t use this tile in an exposed group.', busy_try_again: 'Busy — try again.', fallback: 'Something went wrong. Try again.' } },
   ru: { play: 'Игра онлайн', name: 'Ваше имя за столом', namePh: 'например, Катя', enter: 'Войти в Зал', hall: 'Зал', online: n => `${n} онлайн`,
     all: 'Все', beginner: 'Новички', intermediate: 'Средний', expert: 'Опытные', quick: 'Быстрая игра', quickSub: 'Посадим за ближайший стол вашего уровня',
     free: 'Свободные места', none: 'Сейчас открытых столов нет. Создайте свой — другие подсядут, а пустые места займут боты.', sit: 'Сесть', watch: 'Смотреть', own: 'Свой стол для друзей', ownSub: 'Отправьте ссылку — стол только ваш', create: 'Создать',
@@ -45,7 +45,7 @@ const TX = {
     err: { not_your_turn: 'Сейчас не ваш ход.', no_jokers_in_charleston: 'Джокеров в Чарльстоне передавать нельзя.', pass_three: 'Выберите ровно 3 плитки.',
       not_mahjong: 'Это ещё не маджонг — сверьте руку с карточкой.', cannot_call: 'Эту плитку взять нельзя: она не дополняет группу из 3+ в вашей руке.',
       tile_not_in_hand: 'Такой плитки нет на вашей подставке.', already_answered: 'Вы уже ответили.', premium_required: 'Это доступно в Премиуме.', 'table full': 'Стол уже заполнен.',
-      'table not found': 'Стола с таким кодом нет.', 'table already playing': 'Партия за этим столом уже идёт.', need_matching_tile: 'Для этого джокера нужна такая же плитка.', busy_try_again: 'Сервер занят — попробуйте ещё раз.', fallback: 'Что-то пошло не так. Попробуйте ещё раз.' } },
+      'table not found': 'Стола с таким кодом нет.', 'table already playing': 'Партия за этим столом уже идёт.', need_matching_tile: 'Для этого джокера нужна такая же плитка.', cannot_call_for_hand: 'Для выбранной руки эту плитку выложить нельзя.', busy_try_again: 'Сервер занят — попробуйте ещё раз.', fallback: 'Что-то пошло не так. Попробуйте ещё раз.' } },
   es: { play: 'Jugar en línea', name: 'Tu nombre en la mesa', namePh: 'p. ej., Kate', enter: 'Entrar al Salón', hall: 'Salón', online: n => `${n} en línea`,
     all: 'Todas', beginner: 'Principiantes', intermediate: 'Intermedio', expert: 'Expertas', quick: 'Partida rápida', quickSub: 'Te sentamos en la mesa más cercana de tu nivel',
     free: 'Asientos libres', none: 'Ahora no hay mesas abiertas. Crea una: otras se unirán y los bots llenan los asientos vacíos.', sit: 'Sentarse', watch: 'Mirar', own: 'Tu mesa para amigas', ownSub: 'Envía un enlace: la mesa es solo tuya', create: 'Crear',
@@ -65,7 +65,7 @@ const TX = {
     err: { not_your_turn: 'Todavía no es tu turno.', no_jokers_in_charleston: 'Los comodines no se pasan en el Charleston.', pass_three: 'Elige exactamente 3 fichas.',
       not_mahjong: 'Todavía no es Mahjong: compara tu mano con la carta.', cannot_call: 'No puedes tomar esta ficha: no completa un grupo de 3+.',
       tile_not_in_hand: 'Esa ficha no está en tu atril.', already_answered: 'Ya respondiste.', premium_required: 'Esto es de Premium.', 'table full': 'La mesa está llena.',
-      'table not found': 'No hay mesa con ese código.', 'table already playing': 'Esa partida ya empezó.', need_matching_tile: 'Necesitas la misma ficha para ese comodín.', busy_try_again: 'Ocupado: inténtalo otra vez.', fallback: 'Algo salió mal. Inténtalo otra vez.' } },
+      'table not found': 'No hay mesa con ese código.', 'table already playing': 'Esa partida ya empezó.', need_matching_tile: 'Necesitas la misma ficha para ese comodín.', cannot_call_for_hand: 'Tu mano elegida no puede exponer esta ficha.', busy_try_again: 'Ocupado: inténtalo otra vez.', fallback: 'Algo salió mal. Inténtalo otra vez.' } },
 };
 const TILE_NAME = {
   en: { b: 'Bam', c: 'Crack', d: 'Dot', wN: 'North', wE: 'East', wW: 'West', wS: 'South', rR: 'Red Dragon', rG: 'Green Dragon', rS: 'Soap', f: 'Flower', j: 'Joker' },
@@ -74,7 +74,7 @@ const TILE_NAME = {
 };
 
 // ---------- state ----------
-const S = { lang: 'en', screen: 'boot', me: null, filter: 'all', tables: [], online: 1, tableId: null, table: null, players: [], gameId: null, view: null, sel: [], busy: false, mode: 'learning' };
+const S = { lang: 'en', screen: 'boot', me: null, filter: 'all', tables: [], online: 1, tableId: null, table: null, players: [], gameId: null, view: null, sel: [], busy: false, mode: 'learning', turn: 20 };
 try { S.lang = localStorage.getItem('sura_lang') || (navigator.language || 'en').slice(0, 2); } catch (e) {}
 if (!TX[S.lang]) S.lang = 'en';
 const T = () => TX[S.lang];
@@ -147,7 +147,7 @@ async function quickGame() {
   const t = S.tables.find(x => x.status === 'waiting' && x.level === lv && x.filled.length < 4);
   try {
     if (t) { await sb.rpc('join_table', { p_table: t.id }).then(r => { if (r.error) throw r.error; }); return goRoom(t.id); }
-    const { data, error } = await sb.rpc('create_table', { p_name: `${T().quick} · ${S.me.name}`, p_kind: 'public', p_level: lv, p_mode: lv === 'beginner' ? 'learning' : 'fair', p_turn_seconds: 20, p_fill_bots: true });
+    const { data, error } = await sb.rpc('create_table', { p_name: `${T().quick} · ${S.me.name}`, p_kind: 'public', p_level: lv, p_mode: lv === 'beginner' ? 'learning' : 'fair', p_turn_seconds: S.turn, p_fill_bots: true });
     if (error) throw error; goRoom(data.id);
   } catch (e) { toast(errText(e)); }
 }
@@ -159,7 +159,7 @@ async function joinByCode(code) {
   goRoom(t.id);
 }
 async function createPrivate() {
-  const { data, error } = await sb.rpc('create_table', { p_name: `${S.me.name}`, p_kind: 'private', p_level: 'beginner', p_mode: S.mode, p_turn_seconds: 20, p_fill_bots: true });
+  const { data, error } = await sb.rpc('create_table', { p_name: `${S.me.name}`, p_kind: 'private', p_level: 'beginner', p_mode: S.mode, p_turn_seconds: S.turn, p_fill_bots: true });
   if (error) return toast(errText(error)); goRoom(data.id);
 }
 
@@ -249,6 +249,8 @@ function renderHall() {
       ${x.status === 'waiting' ? `<button class="btn" style="min-height:42px" data-sit="${x.id}">${t.sit}</button>` : ''}</div>`).join('') : `<p class="muted">${t.none}</p>`}
     <div class="card col" style="background:var(--pink2);border:0"><div class="row"><div style="flex:1"><b>${t.own}</b><div class="muted">${t.ownSub}</div></div></div>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="${S.mode === 'learning' ? 'btn' : 'ghost'}" style="min-height:40px;font-size:14px" data-mode="learning">${t.modeL}</button><button class="${S.mode === 'fair' ? 'btn' : 'ghost'}" style="min-height:40px;font-size:14px" data-mode="fair">${t.modeF}</button></div>
+      <div class="lbl" style="margin-top:4px">${t.time}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${[6, 12, 20, 0].map(n => `<button class="${S.turn === n ? 'btn' : 'ghost'}" style="min-height:40px;font-size:14px;padding:0 14px" data-turn="${n}">${n ? t.secs(n) : '∞'}</button>`).join('')}</div>
       <button class="pinkb" id="mk">${t.create}</button></div>
     <form id="codeF" class="col card"><label class="lbl" for="cd">${t.code}</label><div class="row"><input id="cd" type="text" placeholder="${t.codePh}" autocomplete="off" style="text-transform:uppercase"><button class="ghost" type="submit">${t.join}</button></div></form>
   </div>`;
@@ -290,6 +292,25 @@ const CH_TX = {
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ccard')) CARD_OPEN = e.target.open; }, true);
 const SM = () => window.SMAG && window.SMAG._t;
 const lineOf = h => { const H = SM().HANDS[h]; return H.cl.map(([t, c]) => `<span style="color:${SM().COL[c]}">${esc(t)}</span>`).join(' '); };
+const CALL_TX = {
+  en: { conc: h => `Hand ${h} is concealed (C): nothing can be exposed with it.`, need: h => `Hand ${h} has no group of 3+ of this tile.`, any: 'No hand on the card can use this tile in an exposed group.' },
+  ru: { conc: h => `Рука ${h} закрытая (C): с ней ничего выкладывать нельзя.`, need: h => `В руке ${h} нет группы из 3+ таких плиток.`, any: 'Эту плитку нельзя выложить ни для одной руки карточки.' },
+  es: { conc: h => `La mano ${h} es cerrada (C): con ella no se expone nada.`, need: h => `La mano ${h} no tiene un grupo de 3+ de esta ficha.`, any: 'Ninguna mano de la carta puede exponer esta ficha.' },
+};
+function callCheck(v) {
+  if (!SM() || !v.claim) return { ok: true };
+  const k = v.claim.tile, X = CALL_TX[S.lang], exp = v.exposures[v.my_seat];
+  if (k === 'j' || exp.some(e => e.k === k)) return { ok: false, why: X.any };
+  const nat = v.my_hand.filter(x => x === k).length, J = v.my_hand.filter(x => x === 'j').length;
+  const fits = hs => SM().evalHand(v.my_hand.map(x => ({ k: x })), exp, hs).filter(x => !x.v.conc)
+    .some(({ v: va }) => va.g.some(([kk, n]) => kk === k && n >= 3 && nat >= 1 && nat + J >= n - 1));
+  if (PICK.length) {
+    if (fits(PICK)) return { ok: true };
+    const names = PICK.map(h => SM().HANDS[h].id).join(', ');
+    return { ok: false, why: PICK.every(h => SM().HANDS[h].conc) ? X.conc(names) : X.need(names) };
+  }
+  return fits(null) ? { ok: true } : { ok: false, why: X.any };
+}
 function cardBox(v) {
   if (!SM()) return '';
   const X = CARD_TX[S.lang], lg = S.lang, Hs = SM().HANDS, per = {};
@@ -357,9 +378,12 @@ function renderGame() {
   else if (v.phase === 'play') {
     if (v.stage === 'claim' && v.claim) {
       const ms = v.claim.deadline ? Math.max(0, v.claim.deadline - Date.now()) : 0;
-      if (waitingMe) { status = t.claimQ(esc(pname(v.claim.from)), esc(tname(v.claim.tile)));
-        actions = `<button class="btn mj ${h.canMJ ? 'pulse' : ''}" data-a="cMJ">${t.mj}</button><button class="pinkb ${h.canCall ? 'pulse' : ''}" data-a="cCall">${t.call}</button><button class="ghost" data-a="cPass">${t.passC}</button>` +
-          (ms ? `<div class="gtimer"><i style="animation-duration:${ms}ms"></i></div>` : ''); }
+      if (waitingMe) {
+        const cc = callCheck(v);
+        status = t.claimQ(esc(pname(v.claim.from)), esc(tname(v.claim.tile))) + (cc.why ? `<br><small style="opacity:.85">${cc.why}</small>` : '');
+        const tot = v.turn_ms || ms;
+        actions = `<button class="btn mj ${h.canMJ ? 'pulse' : ''}" data-a="cMJ">${t.mj}</button><button class="pinkb ${cc.ok && h.canCall ? 'pulse' : ''}" data-a="cCall" ${cc.ok ? '' : 'disabled'}>${t.call}</button><button class="btn" data-a="cPass">${t.passC}</button>` +
+          (ms ? `<div class="gtimer"><i style="animation-duration:${tot}ms;animation-delay:-${Math.max(0, tot - ms)}ms"></i></div>` : ''); }
       else status = t.waitOthers;
     } else if (v.turn === me && v.stage === 'draw') { status = t.yourTurnDraw; actions = `<button class="btn" data-a="draw">${t.draw}</button>`; }
     else if (v.turn === me && v.stage === 'discard') {
@@ -398,6 +422,7 @@ document.addEventListener('click', e => {
   if (b.dataset.lang) { S.lang = b.dataset.lang; try { localStorage.setItem('sura_lang', S.lang); } catch (x) {} document.documentElement.lang = S.lang; return render(); }
   if (b.dataset.f) { S.filter = b.dataset.f; return render(); }
   if (b.dataset.mode) { S.mode = b.dataset.mode; return render(); }
+  if (b.dataset.turn !== undefined) { S.turn = +b.dataset.turn; return render(); }
   if (b.dataset.sit) return sitAt(b.dataset.sit);
   if (b.id === 'quick') return quickGame();
   if (b.id === 'mk') return createPrivate();
@@ -425,7 +450,7 @@ document.addEventListener('click', e => {
   if (a === 'disc') return act({ action: 'discard', tile: tiles()[0] });
   if (a === 'mj') return act({ action: 'mahjong' });
   if (a === 'cMJ') return act({ action: 'claim', type: 'mj' });
-  if (a === 'cCall') return act({ action: 'claim', type: 'call' });
+  if (a === 'cCall') return act({ action: 'claim', type: 'call', hands: PICK });
   if (a === 'cPass') return act({ action: 'claim', type: 'pass' });
 });
 // drag tiles on your rack to arrange them (like the main game)
@@ -463,7 +488,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224e';
+const APP_VERSION = '20261224f';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
