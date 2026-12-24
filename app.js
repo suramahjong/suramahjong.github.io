@@ -105,6 +105,16 @@ async function loadMe() {
   S.me = { id: u.user.id, name: p?.display_name || 'Player' };
   const code = new URLSearchParams(location.search).get('t');
   if (code) { history.replaceState(null, '', location.pathname); return joinByCode(code); }
+  // came back to the page (reload, phone locked): continue the game you are in
+  try {
+    await sb.rpc('hall_cleanup');
+    const { data: my } = await sb.from('table_seats').select('table_id').eq('user_id', S.me.id);
+    const ids = (my || []).map(x => x.table_id);
+    if (ids.length) {
+      const { data: g } = await sb.from('games').select('id,table_id,status,started_at').in('table_id', ids).neq('status', 'finished').order('started_at', { ascending: false }).limit(1);
+      if (g && g[0]) { S.tableId = g[0].table_id; return goGame(g[0].id); }
+    }
+  } catch (e) {}
   goHall();
 }
 async function signIn(name) {
@@ -492,7 +502,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224h';
+const APP_VERSION = '20261224i';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
