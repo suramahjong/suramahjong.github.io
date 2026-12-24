@@ -229,7 +229,8 @@ function render() {
       <img src="hero.webp" alt="" style="width:min(70%,280px);align-self:center;margin:8px 0">
       <h1 style="font-size:40px;text-align:center">${t.play}</h1>
       <form id="nameF" class="col"><label class="lbl" for="nm">${t.name}</label><input id="nm" type="text" maxlength="24" autocomplete="nickname" placeholder="${t.namePh}">
-      <button class="btn" type="submit">${t.enter}</button></form></div>`;
+      <button class="btn" type="submit">${t.enter}</button></form>
+      <p class="muted" style="text-align:center;font-size:12px"><a href="privacy.html#${S.lang}" style="color:inherit">${{en:'Privacy',es:'Privacidad',ru:'Конфиденциальность'}[S.lang]}</a> · <a href="terms.html#${S.lang}" style="color:inherit">${{en:'Terms',es:'Términos',ru:'Условия'}[S.lang]}</a></p></div>`;
     return;
   }
   if (S.screen === 'hall') return renderHall();
