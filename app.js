@@ -208,7 +208,7 @@ function setView(v) {
   render();
   // take the tile from the wall by yourself, like the practice game
   if (v.phase === 'play' && v.stage === 'draw' && v.turn === v.my_seat && !S.busy) {
-    const key = 'd' + v.wall_count; if (S.autoDrew !== key) { S.autoDrew = key; setTimeout(() => { const w = S.view; if (w && w.phase === 'play' && w.stage === 'draw' && w.turn === w.my_seat) act({ action: 'draw' }); else S.autoDrew = null; }, 500); }
+    const key = 'd' + v.wall_count; if (S.autoDrew !== key) { S.autoDrew = key; setTimeout(() => { const w = S.view; if (w && w.phase === 'play' && w.stage === 'draw' && w.turn === w.my_seat) { if (S.busy) { S.autoDrew = null; setTimeout(refresh, 400); } else act({ action: 'draw' }); } else S.autoDrew = null; }, 500); }
   }
   clearTimeout(tickT);
   if (v.claim?.deadline) { const ms = v.claim.deadline - Date.now(); tickT = setTimeout(refresh, Math.max(300, ms + 400)); }
