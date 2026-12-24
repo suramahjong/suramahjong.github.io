@@ -18,7 +18,7 @@ const TX = {
     pass3: d => `Choose 3 tiles to pass ${d}`, dir: { R: 'right', A: 'across', L: 'left' }, passBtn: 'Pass 3 tiles', waitOthers: 'Waiting for the other players…',
     voteQ: 'Play a second Charleston?', yes: 'Yes', no: 'No', courtQ: 'Courtesy pass with the player across: choose 0–3 tiles', offer: n => `Offer ${n}`,
     yourTurnDraw: 'Your turn: take a tile from the wall', draw: 'Take a tile', yourTurnDisc: 'Your turn: choose a tile to discard', discard: 'Discard', mj: 'Mahjong!',
-    xch: 'Joker exchange', xchOpt: (p, t) => `${p}: put your ${t}, take the joker`, turnOf: p => `${p}'s turn`,
+    oppT: p => `Table: ${p}`, rackN: n => `${n} tiles on the rack — hidden`, looksL: h => `looks like: ${h}`, expT: 'Exposed', discT: 'Discarded', noneT: 'Nothing exposed yet', closeB: 'Close', tapP: 'Tap a player to see their tiles', xchB: t => `Put ${t}, take the joker`, xchBtn: '🃏 Joker exchange', xchNo: 'You may take a joker from an exposed group on your turn (after drawing from the wall): put the matching real tile from your rack in its place. The bots can do this too — including from your groups.', xchNone: 'Nothing to exchange right now: no exposed group has a joker that one of your tiles could replace.', xch: 'Joker exchange', xchOpt: (p, t) => `${p}: put your ${t}, take the joker`, turnOf: p => `${p}'s turn`,
     claimQ: (p, t) => `${p} discarded ${t}. Take it?`, call: 'Call (expose)', passC: 'Pass', secs: n => `${n} s`,
     over: 'Game over', wallGame: 'The wall ran out — nobody won. A wall game.', won: (p, h) => `${p} won with hand ${h}!`, youWon: h => `Mahjong! You won with hand ${h}!`, jokerless: 'jokerless — double payment',
     pays: 'Score', again: 'To the Hall', hands: 'Everyone\'s tiles', exposed: 'Exposed', disc: 'Discards',
@@ -38,7 +38,7 @@ const TX = {
     pass3: d => `Выберите 3 плитки, чтобы передать ${d}`, dir: { R: 'вправо', A: 'напротив', L: 'влево' }, passBtn: 'Передать 3 плитки', waitOthers: 'Ждём остальных игроков…',
     voteQ: 'Играем второй Чарльстон?', yes: 'Да', no: 'Нет', courtQ: 'Пас вежливости с игроком напротив: выберите 0–3 плитки', offer: n => `Предложить ${n}`,
     yourTurnDraw: 'Ваш ход: возьмите плитку из стены', draw: 'Взять плитку', yourTurnDisc: 'Ваш ход: выберите плитку для сброса', discard: 'Сбросить', mj: 'Маджонг!',
-    xch: 'Обмен джокера', xchOpt: (p, t) => `${p}: положить ваш ${t}, забрать джокер`, turnOf: p => `Ходит ${p}`,
+    oppT: p => `Стол: ${p}`, rackN: n => `На стойке ${n} фишек — их не видно`, looksL: h => `похоже на: ${h}`, expT: 'Выложено', discT: 'Сброшено', noneT: 'Пока ничего не выложено', closeB: 'Закрыть', tapP: 'Нажмите на игрока, чтобы посмотреть его фишки', xchB: t => `Положить ${t}, забрать джокер`, xchBtn: '🃏 Обмен джокера', xchNo: 'Джокер из открытой группы можно забрать в свой ход (после того как взяли фишку из стены): положите вместо него такую же настоящую фишку со своей стойки. Боты тоже так умеют — и из ваших групп.', xchNone: 'Сейчас обменять нечего: ни в одной открытой группе нет джокера, вместо которого подошла бы ваша фишка.', xch: 'Обмен джокера', xchOpt: (p, t) => `${p}: положить ваш ${t}, забрать джокер`, turnOf: p => `Ходит ${p}`,
     claimQ: (p, t) => `${p} сбрасывает ${t}. Взять?`, call: 'Выложить', passC: 'Пас', secs: n => `${n} с`,
     over: 'Партия окончена', wallGame: 'Стена закончилась, маджонга нет — ничья.', won: (p, h) => `${p}: маджонг, рука ${h}!`, youWon: h => `Маджонг! Вы победили, рука ${h}!`, jokerless: 'без джокеров — двойная оплата',
     pays: 'Счёт', again: 'В Зал', hands: 'Плитки всех игроков', exposed: 'Выложено', disc: 'Сброс',
@@ -58,7 +58,7 @@ const TX = {
     pass3: d => `Elige 3 fichas para pasar ${d}`, dir: { R: 'a la derecha', A: 'enfrente', L: 'a la izquierda' }, passBtn: 'Pasar 3 fichas', waitOthers: 'Esperando a las demás…',
     voteQ: '¿Jugamos un segundo Charleston?', yes: 'Sí', no: 'No', courtQ: 'Pase de cortesía con la jugadora de enfrente: elige 0–3 fichas', offer: n => `Ofrecer ${n}`,
     yourTurnDraw: 'Tu turno: toma una ficha de la pared', draw: 'Tomar ficha', yourTurnDisc: 'Tu turno: elige una ficha para descartar', discard: 'Descartar', mj: '¡Mahjong!',
-    xch: 'Cambio de comodín', xchOpt: (p, t) => `${p}: pon tu ${t}, toma el comodín`, turnOf: p => `Turno de ${p}`,
+    oppT: p => `Mesa: ${p}`, rackN: n => `${n} fichas en el atril, ocultas`, looksL: h => `parece: ${h}`, expT: 'Expuesto', discT: 'Descartado', noneT: 'Nada expuesto todavía', closeB: 'Cerrar', tapP: 'Toca a un jugador para ver sus fichas', xchB: t => `Poner ${t}, tomar el comodín`, xchBtn: '🃏 Cambiar comodín', xchNo: 'En tu turno (después de robar de la pared) puedes tomar un comodín de un grupo expuesto: pon en su lugar la ficha real de tu atril. Los bots también pueden, incluso de tus grupos.', xchNone: 'Ahora no hay nada que cambiar: ningún grupo expuesto tiene un comodín que puedas sustituir con tus fichas.', xch: 'Cambio de comodín', xchOpt: (p, t) => `${p}: pon tu ${t}, toma el comodín`, turnOf: p => `Turno de ${p}`,
     claimQ: (p, t) => `${p} descarta ${t}. ¿La tomas?`, call: 'Exponer', passC: 'Paso', secs: n => `${n} s`,
     over: 'Fin de la partida', wallGame: 'Se acabó la pared y nadie ganó: empate.', won: (p, h) => `¡${p} ganó con la mano ${h}!`, youWon: h => `¡Mahjong! Ganaste con la mano ${h}!`, jokerless: 'sin comodines: pago doble',
     pays: 'Puntos', again: 'Al Salón', hands: 'Fichas de todas', exposed: 'Expuesto', disc: 'Descartes',
@@ -204,7 +204,7 @@ const link = () => `${location.origin}${location.pathname}?t=${encodeURIComponen
 
 // ---------- Game ----------
 let poll = 0, tickT = 0;
-async function goGame(gid, view) {
+async function goGame(gid, view) { OZ = null;
   unsub(); S.screen = 'game'; S.gameId = gid; S.sel = []; lastJSON = ''; ORDER = null; lastHand = []; PICK = []; CARD_OPEN = null; STARTED = false; SAID = {};
   try { PICK = JSON.parse(localStorage.getItem('sura_pick_' + gid) || '[]'); if (PICK.length) STARTED = true; } catch (x) { PICK = []; }
   if (S.tableId == null) { const { data: g } = await sb.from('games').select('table_id').eq('id', gid).single(); S.tableId = g.table_id; }
@@ -366,7 +366,26 @@ const backs = n => '<i></i>'.repeat(Math.max(0, n));
 function oppBox(seat, cls) {
   const v = S.view; const on = v.phase === 'play' && v.turn === seat && v.stage !== 'claim';
   const exps = v.exposures[seat].map(e => `<span class="grp">${e.t.map(k => tileImg(k, 'xs')).join('')}</span>`).join('');
-  return `<div class="gopp ${cls}"><div class="gpill ${on ? 'on' : ''}"><b>${esc(pname(seat))}</b><small>${T().seatN[seat]} · ${v.hand_counts[seat]}</small><div class="gback">${backs(Math.min(14, v.hand_counts[seat]))}</div></div>${exps ? `<div class="gexp">${exps}</div>` : ''}</div>`;
+  return `<div class="gopp ${cls}"><button class="gpill ${on ? 'on' : ''}" data-oz="${seat}" aria-label="${esc(T().oppT(pname(seat)))}"><b>${esc(pname(seat))}</b><small>${T().seatN[seat]} · ${v.hand_counts[seat]}</small><div class="gback">${backs(Math.min(14, v.hand_counts[seat]))}</div></button>${exps ? `<div class="gexp">${exps}</div>` : ''}</div>`;
+}
+let OZ = null; // seat whose table panel is open
+function looksOf(v, seat) {
+  const X = SM(); const ex = v.exposures[seat] || []; if (!X || !ex.length) return [];
+  const ok = X.VARS.filter(va => !va.conc && ex.every(e => va.g.some(([k, n]) => k === e.k && n === e.t.length && n >= 3)));
+  return [...new Set(ok.map(va => va.h))].map(h => X.HANDS[h].id);
+}
+function xchOpts(v) { const xo = []; v.exposures.forEach((es, o) => es.forEach((e, gi) => { if (e.t.includes('j') && v.my_hand.includes(e.k)) xo.push({ o, gi, k: e.k }); })); return xo; }
+function ozBox(v) {
+  if (OZ === null || v.phase === 'over') return ''; const t = T(), seat = OZ, me = v.my_seat;
+  const myTurn = v.phase === 'play' && v.turn === me && v.stage === 'discard';
+  const lk = seat !== me ? looksOf(v, seat) : [];
+  const ex = (v.exposures[seat] || []).map((e, gi) => `<div class="ozg">${e.t.map(k => tileImg(k, 'sm')).join('')}${myTurn && e.t.includes('j') && v.my_hand.includes(e.k) ? `<button class="btn ozx" data-x="${seat},${gi}">🃏 ${esc(t.xchB(tname(e.k)))}</button>` : ''}</div>`).join('');
+  const anyJ = (v.exposures[seat] || []).some(e => e.t.includes('j'));
+  const ds = v.discards.filter(d => d.from === seat).map(d => `<span class="${d.taken ? 'tk' : ''}">${tileImg(d.k, 'xs')}</span>`).join('');
+  return `<div class="ozov" data-ozc="1"><div class="ozb" role="dialog" aria-modal="true"><div class="ozh"><h3>${esc(t.oppT(pname(seat) + ' · ' + t.seatN[seat]))}</h3><button class="btn" data-a="ozX">${t.closeB}</button></div>
+    <p class="muted">${seat !== me ? esc(t.rackN(v.hand_counts[seat])) : ''}${lk.length && lk.length <= 3 ? (seat !== me ? ' · ' : '') + esc(t.looksL(lk.join(', '))) : ''}</p>
+    <h4>${t.expT}</h4>${ex || `<p class="muted">${t.noneT}</p>`}${anyJ ? `<p class="muted" style="font-size:13px">${t.xchNo}</p>` : ''}
+    <h4>${t.discT}</h4><div class="ozd">${ds || '—'}</div></div></div>`;
 }
 function coachBox(v) {
   const h = v.hint; if (!h || v.phase === 'over') return '';
@@ -423,15 +442,15 @@ function renderGame() {
         const cc = callCheck(v);
         status = t.claimQ(esc(pname(v.claim.from)), esc(tname(v.claim.tile))) + (cc.why ? `<br><small style="opacity:.85">${cc.why}</small>` : '');
         const tot = v.turn_ms || ms;
-        actions = `<button class="btn mj ${h.canMJ ? 'pulse' : ''}" data-a="cMJ">${t.mj}</button><button class="pinkb ${cc.ok && h.canCall ? 'pulse' : ''}" data-a="cCall" ${cc.ok ? '' : 'disabled'}>${t.call}</button><button class="btn" data-a="cPass">${t.passC}</button>` +
+        actions = `<button class="btn mj ${h.canMJ ? 'pulse' : ''}" data-a="cMJ">${t.mj}</button><button class="pinkb ${cc.ok && h.canCall ? 'pulse' : ''}" data-a="cCall" ${cc.ok ? '' : 'disabled'}>${t.call}</button><button class="btn" data-a="cPass">${t.passC}</button><button class="ghost" data-a="xchI">${t.xchBtn}</button>` +
           (ms ? `<div class="gtimer"><i style="animation-duration:${tot}ms;animation-delay:-${Math.max(0, tot - ms)}ms"></i></div>` : ''); }
       else status = t.waitOthers;
     } else if (v.turn === me && v.stage === 'draw') { status = t.yourTurnDraw; actions = `<button class="btn" data-a="draw">${t.draw}</button>`; }
     else if (v.turn === me && v.stage === 'discard') {
       status = t.yourTurnDisc; selMax = 1;
-      const xo = []; v.exposures.forEach((es, o) => es.forEach((e, gi) => { if (e.t.includes('j') && v.my_hand.includes(e.k)) xo.push({ o, gi, k: e.k }); }));
+      const xo = xchOpts(v);
       actions = `<button class="btn" data-a="disc" ${S.sel.length === 1 ? '' : 'disabled'}>${t.discard}</button><button class="btn mj ${h.canMJ ? 'pulse' : ''}" data-a="mj">${t.mj}</button>` +
-        xo.map(x => `<button class="ghost" data-x="${x.o},${x.gi}">🃏 ${esc(t.xchOpt(pname(x.o), tname(x.k)))}</button>`).join('');
+        (xo.length ? xo.map(x => `<button class="ghost" data-x="${x.o},${x.gi}">🃏 ${esc(t.xchOpt(pname(x.o), tname(x.k)))}</button>`).join('') : `<button class="ghost" data-a="xchI">${t.xchBtn}</button>`);
     } else status = t.turnOf(esc(pname(v.turn)));
   } else if (v.phase === 'over') {
     const r = v.result || {}; const H = r.hand || '';
@@ -454,12 +473,14 @@ function renderGame() {
       ${myExp ? `<div class="gexp" style="margin-bottom:8px">${myExp}</div>` : ''}
       <div class="grack">${hand.map(x => `<button class="${S.sel.includes(x.i) ? 'sel' : ''} ${x.i === newIdx ? 'nw' : ''} ${isSug(x.k) && selMax ? 'sug' : ''}" data-i="${x.i}" data-k="${esc(x.k)}" aria-label="${esc(tname(x.k))}" aria-pressed="${S.sel.includes(x.i)}">${tileImg(x.k)}</button>`).join('')}</div>
       <p class="gmsg" role="status" aria-live="polite">${status}</p><div class="gact">${actions}</div></div>
-    ${v.phase !== 'over' ? cardBox(v) : ''}${coachBox(v)}${over}</div>`;
+    ${v.phase !== 'over' ? cardBox(v) : ''}${coachBox(v)}${over}</div>${ozBox(v)}`;
 }
 
 // ---------- events ----------
 document.addEventListener('click', e => {
+  if (e.target.dataset && e.target.dataset.ozc) { OZ = null; return render(); }
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.oz !== undefined) { OZ = +b.dataset.oz; return render(); }
   if (b.dataset.lang) { S.lang = b.dataset.lang; try { localStorage.setItem('sura_lang', S.lang); } catch (x) {} document.documentElement.lang = S.lang; return render(); }
   if (b.dataset.f) { S.filter = b.dataset.f; return render(); }
   if (b.dataset.mode) { S.mode = b.dataset.mode; return render(); }
@@ -485,8 +506,10 @@ document.addEventListener('click', e => {
     if (S.sel.includes(i)) S.sel = S.sel.filter(x => x !== i); else if (S.selMax === 1) S.sel = [i]; else if (S.sel.length < S.selMax) S.sel.push(i);
     return render();
   }
-  if (b.dataset.x) { const [o, g] = b.dataset.x.split(',').map(Number); return act({ action: 'exchange', owner: o, group: g }); }
+  if (b.dataset.x) { const [o, g] = b.dataset.x.split(',').map(Number); OZ = null; return act({ action: 'exchange', owner: o, group: g }); }
   const a = b.dataset.a; if (!a) return; const v = S.view, tiles = () => S.sel.map(i => v.my_hand[i]);
+  if (a === 'ozX') { OZ = null; return render(); }
+  if (a === 'xchI') { const t = T(); return toast(v.phase === 'play' && v.turn === v.my_seat && v.stage === 'discard' ? t.xchNone : t.xchNo, 6500); }
   if (a === 'startCh') { STARTED = true; CARD_OPEN = false; return render(); }
   if (a === 'pass') return act({ action: 'pass', tiles: tiles() });
   if (a === 'voteY') return act({ action: 'vote', yes: true });
@@ -537,7 +560,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224m';
+const APP_VERSION = '20261224n';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
