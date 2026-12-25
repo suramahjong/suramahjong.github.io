@@ -171,7 +171,7 @@ async function joinByCode(code) {
   goRoom(t.id);
 }
 async function createPrivate() {
-  const { data, error } = await sb.rpc('create_table', { p_name: `${S.me.name}`, p_kind: 'private', p_level: 'beginner', p_mode: S.mode, p_turn_seconds: S.turn, p_fill_bots: true });
+  const { data, error } = await sb.rpc('create_table', { p_name: `${S.me.name}`, p_kind: 'private', p_level: S.filter === 'all' ? 'intermediate' : S.filter, p_mode: S.mode, p_turn_seconds: S.turn, p_fill_bots: true });
   if (error) return toast(errText(error)); goRoom(data.id);
 }
 
@@ -594,7 +594,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261224q';
+const APP_VERSION = '20261225a';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});
