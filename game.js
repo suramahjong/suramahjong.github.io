@@ -94,7 +94,7 @@ ru:{title:'Пробная игра против трёх ботов',
   pair:(t,h)=>`Нельзя: в руке ${h} ${t} — это пара или одиночная фишка. Колл делают только для группы из 3 и больше одинаковых. Для пары или одиночки сброс можно взять, только если он даёт маджонг.`,
   notIn:t=>`Нельзя: ${t} нет в выбранной руке — забирать её незачем.`,
   notFit:(t,h)=>`Не стоит: ${t} не подходит к руке ${h} в том виде, как вы её уже собираете (по фишкам на стойке). Такой колл испортит руку.`,
-  few:(t,n,h)=>`Пока нельзя: чтобы открыть группу из ${n}, у вас на стойке уже должно быть ${n-1} фишки ${t} или джокеры. Сейчас: ${h}.`,
+  have:(t,n,h)=>`Колл не нужен: в руке ${h} нужно ${n} такие плитки, а у вас на стойке их уже ${n}. Группа собрана — держите её на стойке.`,few:(t,n,h)=>`Пока нельзя: чтобы открыть группу из ${n}, у вас на стойке уже должно быть ${n-1} фишки ${t} или джокеры. Сейчас: ${h}.`,
   notMJ:(n,h)=>`Это ещё не маджонг: до руки ${h} не хватает ${n}.`},
  youWin:'Маджонг! Вы выиграли!',botWin:p=>`${p}: «Маджонг!»`,self:'из стены',onDisc:p=>`на сбросе: ${p}`,
  pays:(p,n)=>`${p} платит ${n}`,gets:(p,n)=>`${p} получает ${n}`,jl:'Без джокеров: всё ×2',youPay:n=>`Вы платите ${n}`,youGet:n=>`Вы получаете ${n}`,winHand:p=>`Выигрышная рука — ${p}:`,winExp:'Фишки с синей чертой снизу были выложены открыто (коллом).',
@@ -128,7 +128,7 @@ en:{title:'Practice game vs three bots',
   pair:(t,h)=>`Not allowed: in hand ${h}, ${t} is a pair or a single. You can call only for a group of 3 or more identical tiles. For a pair or a single you may take a discard only if it gives you Mahjong.`,
   notIn:t=>`Not allowed: ${t} isn't in your chosen hand, so there's no reason to take it.`,
   notFit:(t,h)=>`Not a good idea: ${t} doesn't fit hand ${h} the way you are already building it (judging by your rack). This call would spoil the hand.`,
-  few:(t,n,h)=>`Not yet: to expose a group of ${n}, you must already hold ${n-1} ${t} or jokers. You have ${h}.`,
+  have:(t,n,h)=>`No need to call: hand ${h} needs ${n} of this tile and you already hold ${n}. The group is complete — keep it on your rack.`,few:(t,n,h)=>`Not yet: to expose a group of ${n}, you must already hold ${n-1} ${t} or jokers. You have ${h}.`,
   notMJ:(n,h)=>`That's not Mahjong yet: you're ${n} away from hand ${h}.`},
  youWin:'Mahjong! You win!',botWin:p=>`${p}: "Mahjong!"`,self:'self-drawn',onDisc:p=>`on a discard from ${p}`,
  pays:(p,n)=>`${p} pays ${n}`,gets:(p,n)=>`${p} gets ${n}`,jl:'Jokerless: everything ×2',youPay:n=>`You pay ${n}`,youGet:n=>`You get ${n}`,winHand:p=>`Winning hand — ${p}:`,winExp:'Tiles with a blue line underneath were exposed (called).',
@@ -162,7 +162,7 @@ es:{title:'Partida de práctica contra tres bots',
   pair:(t,h)=>`No se puede: en la mano ${h}, ${t} es una pareja o una ficha suelta. Solo se hace Call para un grupo de 3 o más fichas iguales. Para una pareja o una ficha suelta solo puedes tomar el descarte si te da Mahjong.`,
   notIn:t=>`No se puede: ${t} no está en la mano que elegiste, no tiene sentido tomarla.`,
   notFit:(t,h)=>`No conviene: ${t} no encaja en la mano ${h} tal como ya la estás armando (según tu atril). Ese Call estropearía la mano.`,
-  few:(t,n,h)=>`Todavía no: para exponer un grupo de ${n} ya debes tener ${n-1} ${t} o comodines. Tienes ${h}.`,
+  have:(t,n,h)=>`No hace falta: la mano ${h} necesita ${n} de esta ficha y ya tienes ${n}. El grupo está completo, guárdalo en tu atril.`,few:(t,n,h)=>`Todavía no: para exponer un grupo de ${n} ya debes tener ${n-1} ${t} o comodines. Tienes ${h}.`,
   notMJ:(n,h)=>`Todavía no es Mahjong: te faltan ${n} para la mano ${h}.`},
  youWin:'¡Mahjong! ¡Ganaste!',botWin:p=>`${p}: «¡Mahjong!»`,self:'de la pared',onDisc:p=>`con el descarte de ${p}`,
  pays:(p,n)=>`${p} paga ${n}`,gets:(p,n)=>`${p} recibe ${n}`,jl:'Sin comodines: todo ×2',youPay:n=>`Pagas ${n}`,youGet:n=>`Recibes ${n}`,winHand:p=>`Mano ganadora — ${p}:`,winExp:'Las fichas con una línea azul debajo estaban expuestas (con Call).',
@@ -247,7 +247,7 @@ function canMJ(j,k){return isMJ([...G.hands[j],{k}],G.exp[j])}
 function canEx(j,k){
  const {c,J}=tally(G.hands[j],[]),nat=c[k]||0,l=evalHand(G.hands[j],G.exp[j]);if(!l.length)return 0;const best=l[0].a;
  for(const {v,a} of l){if(a>best)break;if(v.conc)continue;if(G.exp[j].some(e=>e.k===k))continue;
-  const g=v.g.find(([kk,n])=>kk===k&&n>=3);if(!g)continue;if(nat<2||nat+J<g[1]-1||a>6)continue;return g[1]}
+  const g=v.g.find(([kk,n])=>kk===k&&n>=3);if(!g)continue;if(nat<2||nat>=g[1]||nat+J<g[1]-1||a>6)continue;return g[1]}
  return 0}
 // why the player may or may not call: uses only the hands the player chose
 function explainCall(k){
@@ -255,12 +255,12 @@ function explainCall(k){
  const l=evalHand(G.hands[0],G.exp[0],hs);if(!l.length)return{why:['why.conc']};
  if(l.every(x=>x.v.conc))return{why:['why.conc']};
  const best=l.find(x=>!x.v.conc)?.a??99,near=l.filter(x=>!x.v.conc&&x.a<=best+1);
- let few=null,pair=null;
+ let few=null,pair=null,have=null;
  for(const {v} of near){
   const g=v.g.find(([kk,n])=>kk===k&&n>=3&&!G.exp[0].some(e=>e.k===k));
-  if(g){if(nat+J>=g[1]-1)return{n:g[1],nat};few=few||['why.few',{k},g[1],nat+J]}
+  if(g){if(nat>=g[1]){have=have||['why.have',{k},g[1],L(v.h)];continue}if(nat+J>=g[1]-1)return{n:g[1],nat};few=few||['why.few',{k},g[1],nat+J]}
   else if(v.r[k])pair=pair||['why.pair',{k},L(v.h)]}
- if(few||pair)return{why:few||pair};
+ if(have||few||pair)return{why:have||few||pair};
  if(l.some(x=>!x.v.conc&&x.v.r[k]))return{why:['why.notFit',{k},L(near[0].v.h)]};
  return{why:['why.notIn',{k}]}
 }
