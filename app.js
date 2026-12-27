@@ -357,9 +357,9 @@ document.addEventListener('toggle', e => { if (e.target.classList && e.target.cl
 const SM = () => window.SMAG && window.SMAG._t;
 const lineOf = h => { const H = SM().HANDS[h]; return H.cl.map(([t, c]) => `<span style="color:${SM().COL[c]}">${esc(t)}</span>`).join(' '); };
 const CALL_TX = {
-  en: { conc: h => `Hand ${h} is concealed (C): nothing can be exposed with it.`, need: h => `Hand ${h} has no group of 3+ of this tile.`, any: 'No hand on the card can use this tile in an exposed group.', have: (h, n) => `No need to call: hand ${h} needs ${n} of this tile and you already hold ${n}. The group is complete — keep it on your rack.` },
-  ru: { conc: h => `Рука ${h} закрытая (C): с ней ничего выкладывать нельзя.`, need: h => `В руке ${h} нет группы из 3+ таких плиток.`, any: 'Эту плитку нельзя выложить ни для одной руки карточки.', have: (h, n) => `Колл не нужен: в руке ${h} нужно ${n} такие плитки, а у вас их уже ${n}. Группа собрана — держите её на стойке.` },
-  es: { conc: h => `La mano ${h} es cerrada (C): con ella no se expone nada.`, need: h => `La mano ${h} no tiene un grupo de 3+ de esta ficha.`, any: 'Ninguna mano de la carta puede exponer esta ficha.', have: (h, n) => `No hace falta: la mano ${h} necesita ${n} de esta ficha y ya tienes ${n}. El grupo está completo, guárdalo en tu atril.` },
+  en: { conc: h => `Hand ${h} is concealed (C): nothing can be exposed with it.`, need: h => `Hand ${h} has no group of 3+ of this tile.`, any: 'No hand on the card can use this tile in an exposed group.', dead: h => `Hand ${h} can no longer be made: what you have exposed doesn't fit it. Open the card and pick a hand that fits your exposed groups.`, have: (h, n) => `No need to call: hand ${h} needs ${n} of this tile and you already hold ${n}. The group is complete — keep it on your rack.` },
+  ru: { conc: h => `Рука ${h} закрытая (C): с ней ничего выкладывать нельзя.`, need: h => `В руке ${h} нет группы из 3+ таких плиток.`, any: 'Эту плитку нельзя выложить ни для одной руки карточки.', dead: h => `Рука ${h} уже не собирается: то, что вы выложили, в неё не входит. Откройте карту и выберите руку, которая подходит к вашим открытым группам.`, have: (h, n) => `Колл не нужен: в руке ${h} нужно ${n} такие плитки, а у вас их уже ${n}. Группа собрана — держите её на стойке.` },
+  es: { conc: h => `La mano ${h} es cerrada (C): con ella no se expone nada.`, need: h => `La mano ${h} no tiene un grupo de 3+ de esta ficha.`, any: 'Ninguna mano de la carta puede exponer esta ficha.', dead: h => `La mano ${h} ya no se puede formar: lo que expusiste no encaja. Abre la carta y elige una mano que encaje con tus grupos expuestos.`, have: (h, n) => `No hace falta: la mano ${h} necesita ${n} de esta ficha y ya tienes ${n}. El grupo está completo, guárdalo en tu atril.` },
 };
 function callCheck(v) {
   if (!SM() || !v.claim) return { ok: true };
@@ -373,6 +373,7 @@ function callCheck(v) {
     if (fits(PICK)) return { ok: true };
     const hv = have(PICK); if (hv) { const n = hv.v.g.find(([kk]) => kk === k)[1]; return { ok: false, why: X.have(SM().HANDS[hv.v.h].id, n) }; }
     const names = PICK.map(h => SM().HANDS[h].id).join(', ');
+    if (exp.length && !SM().evalHand(v.my_hand.map(x => ({ k: x })), exp, PICK).length) return { ok: false, why: X.dead(names) };
     return { ok: false, why: PICK.every(h => SM().HANDS[h].conc) ? X.conc(names) : X.need(names) };
   }
   return fits(null) ? { ok: true } : { ok: false, why: X.any };
@@ -596,7 +597,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261226a';
+const APP_VERSION = '20261226b';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});

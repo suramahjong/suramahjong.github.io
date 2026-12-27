@@ -90,7 +90,7 @@ ru:{title:'Пробная игра против трёх ботов',
  jkDead:'Сброшенный джокер забрать нельзя.',
  called:(p,t)=>`«Колл!» ${p} забирает ${t} и открывает группу.`,youCalled:'Группа открыта. Теперь сбросьте одну фишку.',
  xch:'Можно обменять джокер: нажмите на джокер в открытой группе.',xchDone:'Обмен джокера: джокер теперь у вас!',
- why:{conc:'Нельзя: ваша рука закрытая (C). Сброс в ней можно взять только для маджонга.',
+ why:{dead:h=>`Рука ${h} уже не собирается: то, что вы выложили, в неё не входит (выложенную группу забрать нельзя). Нажмите на карту и выберите другую руку, которая подходит к вашим открытым группам.`,conc:'Нельзя: ваша рука закрытая (C). Сброс в ней можно взять только для маджонга.',
   pair:(t,h)=>`Нельзя: в руке ${h} ${t} — это пара или одиночная фишка. Колл делают только для группы из 3 и больше одинаковых. Для пары или одиночки сброс можно взять, только если он даёт маджонг.`,
   notIn:t=>`Нельзя: ${t} нет в выбранной руке — забирать её незачем.`,
   notFit:(t,h)=>`Не стоит: ${t} не подходит к руке ${h} в том виде, как вы её уже собираете (по фишкам на стойке). Такой колл испортит руку.`,
@@ -124,7 +124,7 @@ en:{title:'Practice game vs three bots',
  jkDead:'A discarded joker can\'t be taken.',
  called:(p,t)=>`"Call!" ${p} takes ${t} and exposes a group.`,youCalled:'Group exposed. Now discard one tile.',
  xch:'You can exchange a joker: tap the joker in an exposed group.',xchDone:'Joker exchange: the joker is yours!',
- why:{conc:'Not allowed: your hand is concealed (C). You may take a discard only for Mahjong.',
+ why:{dead:h=>`Hand ${h} can no longer be made: what you have exposed doesn't fit it (exposed groups can't be taken back). Open the card and pick another hand that fits your exposed groups.`,conc:'Not allowed: your hand is concealed (C). You may take a discard only for Mahjong.',
   pair:(t,h)=>`Not allowed: in hand ${h}, ${t} is a pair or a single. You can call only for a group of 3 or more identical tiles. For a pair or a single you may take a discard only if it gives you Mahjong.`,
   notIn:t=>`Not allowed: ${t} isn't in your chosen hand, so there's no reason to take it.`,
   notFit:(t,h)=>`Not a good idea: ${t} doesn't fit hand ${h} the way you are already building it (judging by your rack). This call would spoil the hand.`,
@@ -158,7 +158,7 @@ es:{title:'Partida de práctica contra tres bots',
  jkDead:'Un comodín descartado no se puede tomar.',
  called:(p,t)=>`«¡Call!» ${p} toma ${t} y expone un grupo.`,youCalled:'Grupo expuesto. Ahora descarta una ficha.',
  xch:'Puedes cambiar un comodín: toca el comodín de un grupo expuesto.',xchDone:'Cambio de comodín: ¡el comodín es tuyo!',
- why:{conc:'No se puede: tu mano es cerrada (C). Solo puedes tomar un descarte para Mahjong.',
+ why:{dead:h=>`La mano ${h} ya no se puede formar: lo que expusiste no encaja en ella (los grupos expuestos no se pueden retirar). Abre la carta y elige otra mano que encaje con tus grupos expuestos.`,conc:'No se puede: tu mano es cerrada (C). Solo puedes tomar un descarte para Mahjong.',
   pair:(t,h)=>`No se puede: en la mano ${h}, ${t} es una pareja o una ficha suelta. Solo se hace Call para un grupo de 3 o más fichas iguales. Para una pareja o una ficha suelta solo puedes tomar el descarte si te da Mahjong.`,
   notIn:t=>`No se puede: ${t} no está en la mano que elegiste, no tiene sentido tomarla.`,
   notFit:(t,h)=>`No conviene: ${t} no encaja en la mano ${h} tal como ya la estás armando (según tu atril). Ese Call estropearía la mano.`,
@@ -252,7 +252,7 @@ function canEx(j,k){
 // why the player may or may not call: uses only the hands the player chose
 function explainCall(k){
  const hs=hs0()||HANDS.map((_,h)=>h),{c,J}=tally(G.hands[0],[]),nat=c[k]||0;
- const l=evalHand(G.hands[0],G.exp[0],hs);if(!l.length)return{why:['why.conc']};
+ const l=evalHand(G.hands[0],G.exp[0],hs);if(!l.length)return{why:G.exp[0].length&&hs0()?['why.dead',hs0().map(L).join(', ')]:['why.conc']};
  if(l.every(x=>x.v.conc))return{why:['why.conc']};
  const best=l.find(x=>!x.v.conc)?.a??99,near=l.filter(x=>!x.v.conc&&x.a<=best+1);
  let few=null,pair=null,have=null;
