@@ -368,15 +368,16 @@ function callCheck(v) {
   const nat = v.my_hand.filter(x => x === k).length, J = v.my_hand.filter(x => x === 'j').length;
   const fits = hs => SM().evalHand(v.my_hand.map(x => ({ k: x })), exp, hs).filter(x => !x.v.conc)
     .some(({ v: va }) => va.g.some(([kk, n]) => kk === k && n >= 3 && nat >= 1 && nat < n && nat + J >= n - 1));
+  const sizes = hs => [...new Set(SM().evalHand(v.my_hand.map(x => ({ k: x })), exp, hs).filter(x => !x.v.conc).flatMap(({ v: va }) => va.g.filter(([kk, n]) => kk === k && n >= 3 && nat >= 1 && nat < n && nat + J >= n - 1).map(([, n]) => n)))].sort();
   const have = hs => SM().evalHand(v.my_hand.map(x => ({ k: x })), exp, hs).filter(x => !x.v.conc).find(({ v: va }) => va.g.some(([kk, n]) => kk === k && n >= 3 && nat >= n));
   if (PICK.length) {
-    if (fits(PICK)) return { ok: true };
+    if (fits(PICK)) return { ok: true, sizes: sizes(PICK) };
     const hv = have(PICK); if (hv) { const n = hv.v.g.find(([kk]) => kk === k)[1]; return { ok: false, why: X.have(SM().HANDS[hv.v.h].id, n) }; }
     const names = PICK.map(h => SM().HANDS[h].id).join(', ');
     if (exp.length && !SM().evalHand(v.my_hand.map(x => ({ k: x })), exp, PICK).length) return { ok: false, why: X.dead(names) };
     return { ok: false, why: PICK.every(h => SM().HANDS[h].conc) ? X.conc(names) : X.need(names) };
   }
-  return fits(null) ? { ok: true } : { ok: false, why: X.any };
+  return fits(null) ? { ok: true, sizes: sizes(null) } : { ok: false, why: X.any };
 }
 function cardBox(v) {
   if (!SM()) return '';
@@ -468,7 +469,7 @@ function renderGame() {
         const cc = callCheck(v);
         status = t.claimQ(esc(pname(v.claim.from)), esc(tname(v.claim.tile))) + (cc.why ? `<br><small style="opacity:.85">${cc.why}</small>` : '');
         const tot = v.turn_ms || ms;
-        actions = `<button class="btn mj ${h.canMJ ? 'pulse' : ''}" data-a="cMJ">${t.mj}</button><button class="pinkb ${cc.ok && h.canCall ? 'pulse' : ''}" data-a="cCall" ${cc.ok ? '' : 'disabled'}>${t.call}</button><button class="btn" data-a="cPass">${t.passC}</button><button class="ghost" data-a="xchI">${t.xchBtn}</button>` +
+        actions = `<button class="btn mj ${h.canMJ ? 'pulse' : ''}" data-a="cMJ">${t.mj}</button>${cc.ok && cc.sizes && cc.sizes.length > 1 ? cc.sizes.map(n => `<button class="pinkb" data-a="cCall" data-n="${n}">${t.call} · ${n}${n - 1 - v.my_hand.filter(x => x === v.claim.tile).length > 0 ? ` (${n - 1 - v.my_hand.filter(x => x === v.claim.tile).length} 🃏)` : ''}</button>`).join('') : `<button class="pinkb ${cc.ok && h.canCall ? 'pulse' : ''}" data-a="cCall" ${cc.ok ? '' : 'disabled'}>${t.call}</button>`}<button class="btn" data-a="cPass">${t.passC}</button><button class="ghost" data-a="xchI">${t.xchBtn}</button>` +
           (ms ? `<div class="gtimer"><i style="animation-duration:${tot}ms;animation-delay:-${Math.max(0, tot - ms)}ms"></i></div>` : ''); }
       else status = t.waitOthers;
     } else if (v.turn === me && v.stage === 'draw') { status = t.yourTurnDraw; actions = `<button class="btn" data-a="draw">${t.draw}</button>`; }
@@ -548,7 +549,7 @@ document.addEventListener('click', e => {
   if (a === 'disc') return act({ action: 'discard', tile: tiles()[0] });
   if (a === 'mj') return act({ action: 'mahjong' });
   if (a === 'cMJ') return act({ action: 'claim', type: 'mj' });
-  if (a === 'cCall') return act({ action: 'claim', type: 'call', hands: PICK });
+  if (a === 'cCall') return act({ action: 'claim', type: 'call', hands: PICK, ...(b.dataset.n ? { n: +b.dataset.n } : {}) });
   if (a === 'cPass') return act({ action: 'claim', type: 'pass' });
 });
 // drag tiles on your rack to arrange them (like the main game)
@@ -597,7 +598,7 @@ document.addEventListener('submit', e => {
 // claim countdown display
 document.documentElement.lang = S.lang;
 // during testing: if the site has a newer version than this page, reload it (phones keep old pages for a while)
-const APP_VERSION = '20261228a';
+const APP_VERSION = '20261229a';
 fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.v && j.v !== APP_VERSION && S.screen !== 'game') { const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace('online.html?' + q.toString() + location.hash); }
 }).catch(() => {});

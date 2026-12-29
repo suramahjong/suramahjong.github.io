@@ -86,7 +86,7 @@ ru:{title:'Пробная игра против трёх ботов',
  courtR:(a,b,n)=>`Вы предложили ${a}, Запад — ${b}. Берём меньшее: ${n}.`,
  first:'Чарльстон закончен! Вы Восток — сбросьте первую фишку: нажмите на неё дважды или выберите и нажмите «Сбросить».',
  turn:'Ваш ход: выберите ненужную фишку и сбросьте.',drew:t=>`Вы взяли из стены ${t}.`,disc:'Сбросить',
- discBy:(p,t)=>`${p} сбрасывает ${t}.`,youDisc:t=>`Вы сбросили ${t}.`,youTook:t=>`«Колл!» Вы забрали ${t} и открыли группу.`,pickFirst:'Сначала нажмите на фишку, которую хотите сбросить, — она приподнимется. Потом «Сбросить» (или нажмите на неё ещё раз).',goOn:'Игра продолжается: выберите фишку и сбросьте.',dead:'Ваша открытая группа больше не подходит ни к одной руке на карте. В настоящей игре такая рука «мёртвая»: открытую группу забрать назад нельзя, выиграть уже не получится, но вы продолжаете ходить и сбрасывать до конца партии.',fits:h=>`Эта группа подходит к руке ${h}.`,callQ:'Нужна эта фишка? Решайте, пока идёт полоска.',call:'Колл!',mj:'Маджонг!',pass:'Пропустить',
+ discBy:(p,t)=>`${p} сбрасывает ${t}.`,youDisc:t=>`Вы сбросили ${t}.`,youTook:t=>`«Колл!» Вы забрали ${t} и открыли группу.`,pickFirst:'Сначала нажмите на фишку, которую хотите сбросить, — она приподнимется. Потом «Сбросить» (или нажмите на неё ещё раз).',goOn:'Игра продолжается: выберите фишку и сбросьте.',dead:'Ваша открытая группа больше не подходит ни к одной руке на карте. В настоящей игре такая рука «мёртвая»: открытую группу забрать назад нельзя, выиграть уже не получится, но вы продолжаете ходить и сбрасывать до конца партии.',fits:h=>`Эта группа подходит к руке ${h}.`,callQ:'Нужна эта фишка? Решайте, пока идёт полоска.',call:'Колл!',callN:(n,j)=>`Колл: ${n}`+(j?` (${j} джок.)`:''),mj:'Маджонг!',pass:'Пропустить',
  jkDead:'Сброшенный джокер забрать нельзя.',
  called:(p,t)=>`«Колл!» ${p} забирает ${t} и открывает группу.`,youCalled:'Группа открыта. Теперь сбросьте одну фишку.',
  xch:'Можно обменять джокер: нажмите на джокер в открытой группе.',xchDone:'Обмен джокера: джокер теперь у вас!',
@@ -120,7 +120,7 @@ en:{title:'Practice game vs three bots',
  courtR:(a,b,n)=>`You offered ${a}, West offered ${b}. Go with the smaller: ${n}.`,
  first:'The Charleston is over! You are East — discard the first tile: tap it twice, or select it and tap Discard.',
  turn:'Your turn: choose a tile you don\'t need and discard it.',drew:t=>`You drew ${t}.`,disc:'Discard',
- discBy:(p,t)=>`${p} discards ${t}.`,youDisc:t=>`You discarded ${t}.`,youTook:t=>`"Call!" You took ${t} and exposed a group.`,pickFirst:'First tap the tile you want to discard — it lifts up. Then tap Discard (or tap the tile again).',goOn:'The game goes on: choose a tile and discard it.',dead:'Your exposed group no longer fits any hand on the card. In a real game this hand is dead: an exposure can\'t be taken back and you can\'t win, but you keep drawing and discarding until the game ends.',fits:h=>`This group fits hand ${h}.`,callQ:'Need this tile? Decide before the bar runs out.',call:'Call!',mj:'Mahjong!',pass:'Pass',
+ discBy:(p,t)=>`${p} discards ${t}.`,youDisc:t=>`You discarded ${t}.`,youTook:t=>`"Call!" You took ${t} and exposed a group.`,pickFirst:'First tap the tile you want to discard — it lifts up. Then tap Discard (or tap the tile again).',goOn:'The game goes on: choose a tile and discard it.',dead:'Your exposed group no longer fits any hand on the card. In a real game this hand is dead: an exposure can\'t be taken back and you can\'t win, but you keep drawing and discarding until the game ends.',fits:h=>`This group fits hand ${h}.`,callQ:'Need this tile? Decide before the bar runs out.',call:'Call!',callN:(n,j)=>`Call: ${n}`+(j?` (${j} joker)`:''),mj:'Mahjong!',pass:'Pass',
  jkDead:'A discarded joker can\'t be taken.',
  called:(p,t)=>`"Call!" ${p} takes ${t} and exposes a group.`,youCalled:'Group exposed. Now discard one tile.',
  xch:'You can exchange a joker: tap the joker in an exposed group.',xchDone:'Joker exchange: the joker is yours!',
@@ -154,7 +154,7 @@ es:{title:'Partida de práctica contra tres bots',
  courtR:(a,b,n)=>`Ofreciste ${a} y el Oeste ${b}. Se toma la menor: ${n}.`,
  first:'¡Terminó el Charleston! Eres el Este: descarta la primera ficha. Tócala dos veces o elígela y pulsa Descartar.',
  turn:'Tu turno: elige una ficha que no necesites y descártala.',drew:t=>`Sacaste ${t} de la pared.`,disc:'Descartar',
- discBy:(p,t)=>`${p} descarta ${t}.`,youDisc:t=>`Descartaste ${t}.`,youTook:t=>`«¡Call!» Tomaste ${t} y expusiste un grupo.`,pickFirst:'Primero toca la ficha que quieres descartar: se levanta. Luego pulsa Descartar (o tócala otra vez).',goOn:'El juego sigue: elige una ficha y descártala.',dead:'Tu grupo expuesto ya no encaja en ninguna mano de la carta. En una partida real esta mano está muerta: no puedes retirar el grupo ni ganar, pero sigues robando y descartando hasta el final.',fits:h=>`Este grupo encaja en la mano ${h}.`,callQ:'¿Necesitas esta ficha? Decide antes de que se acabe la barra.',call:'¡Call!',mj:'¡Mahjong!',pass:'Pasar',
+ discBy:(p,t)=>`${p} descarta ${t}.`,youDisc:t=>`Descartaste ${t}.`,youTook:t=>`«¡Call!» Tomaste ${t} y expusiste un grupo.`,pickFirst:'Primero toca la ficha que quieres descartar: se levanta. Luego pulsa Descartar (o tócala otra vez).',goOn:'El juego sigue: elige una ficha y descártala.',dead:'Tu grupo expuesto ya no encaja en ninguna mano de la carta. En una partida real esta mano está muerta: no puedes retirar el grupo ni ganar, pero sigues robando y descartando hasta el final.',fits:h=>`Este grupo encaja en la mano ${h}.`,callQ:'¿Necesitas esta ficha? Decide antes de que se acabe la barra.',call:'¡Call!',callN:(n,j)=>`Call: ${n}`+(j?` (${j} comodín)`:''),mj:'¡Mahjong!',pass:'Pasar',
  jkDead:'Un comodín descartado no se puede tomar.',
  called:(p,t)=>`«¡Call!» ${p} toma ${t} y expone un grupo.`,youCalled:'Grupo expuesto. Ahora descarta una ficha.',
  xch:'Puedes cambiar un comodín: toca el comodín de un grupo expuesto.',xchDone:'Cambio de comodín: ¡el comodín es tuyo!',
@@ -257,11 +257,12 @@ function explainCall(k){
  const l=evalHand(G.hands[0],G.exp[0],hs);if(!l.length)return{why:G.exp[0].length&&hs0()?['why.dead',hs0().map(L).join(', ')]:['why.conc']};
  if(l.every(x=>x.v.conc))return{why:['why.conc']};
  const best=l.find(x=>!x.v.conc)?.a??99,near=l.filter(x=>!x.v.conc&&x.a<=best+1);
- let few=null,pair=null,have=null;
+ let few=null,pair=null,have=null;const ok=new Set();
  for(const {v} of near){
   const g=v.g.find(([kk,n])=>kk===k&&n>=3&&!G.exp[0].some(e=>e.k===k));
-  if(g){if(nat>=g[1]){have=have||['why.have',{k},g[1],L(v.h)];continue}if(nat+J>=g[1]-1)return{n:g[1],nat};few=few||['why.few',{k},g[1],nat+J]}
+  if(g){if(nat>=g[1]){have=have||['why.have',{k},g[1],L(v.h)];continue}if(nat+J>=g[1]-1){ok.add(g[1]);continue}few=few||['why.few',{k},g[1],nat+J]}
   else if(v.r[k])pair=pair||['why.pair',{k},L(v.h)]}
+ if(ok.size){const opts=[...ok].sort();return{n:opts[0],opts,nat}}
  if(have||few||pair)return{why:have||few||pair};
  if(l.some(x=>!x.v.conc&&x.v.r[k]))return{why:['why.notFit',{k},L(near[0].v.h)]};
  return{why:['why.notIn',{k}]}
@@ -280,11 +281,11 @@ function claims(from){
  if(k==='j'&&from!==0)also(['jkDead']);
  later(()=>resolve(from,bc,null),650);
 }
-function playerClaim(choice){
+function playerClaim(choice,want){
  const p=G.pend,k=G.last.t.k;
  if(choice===null){if(p.mjOk)G.an.miss.push({k,mj:1});else if(p.callOk)G.an.miss.push({k})}
  if(choice==='mj'&&!canMJ(0,k)){G.an.wrong++;const hh=[...G.hands[0],{k}],b=nearest(hh),pg=pairGap(hh,b);say(['why.notMJ',b?b.a:'?',L(b?b.v.h:0)],...(pg?[['why.jPair',{k:pg}]]:[]));return draw()}
- if(choice==='ex'){const r=explainCall(k);if(!r.n){G.an.wrong++;say(r.why);return draw()}G.an.log.push('Player called '+k);G.opt={c:r.n}}
+ if(choice==='ex'){const r=explainCall(k);if(!r.n){G.an.wrong++;say(r.why);return draw()}G.an.log.push('Player called '+k);G.opt={c:want&&r.opts.includes(want)?want:r.n}}
  G.stage='wait';G.pend=null;resolve(p.from,p.bc,choice);
 }
 function resolve(from,bc,pc){
@@ -439,7 +440,7 @@ function draw(){
  if(G.phase==='vote')act=`<button class="btn" data-g="y2">${T.yes2}</button><button class="ghost" data-g="stop">${T.stop}</button>`;
  if(G.phase==='court')act=`<button class="btn" data-g="court">${T.courtB(G.sel.length)}</button><button class="ghost" data-g="skipc">${T.skip}</button>`;
  if(G.phase==='play'&&G.turn===0&&G.stage==='discard')act=`<button class="btn mj" data-g="mjs">${T.mj}</button><button class="btn" data-g="disc">${T.disc}</button><button class="ghost gxb" data-g="xch">${T.xchBtn}</button>`+(G.xchOpts?G.xchOpts.map(o=>`<button class="ghost gxo" data-gx="${o.pi},${o.ei},${o.ti}">${T.xchOpt(o.pi===0?T.you:tx().bots[o.pi],nm(o.k))}</button>`).join(''):'');
- if(G.stage==='claim')act=`<button class="btn" data-g="call">${T.call}</button><button class="btn mj" data-g="mjc">${T.mj}</button><button class="ghost" data-g="pass2">${T.pass}</button><button class="ghost gxb" data-g="xch">${T.xchBtn}</button>${G.pend.ms?`<div class="gtimer"><i style="animation-duration:${G.pend.ms}ms;animation-delay:-${G.pend.ms-(G.paused?G.pend.rem:G.pend.deadline-Date.now())}ms;animation-play-state:${G.paused?'paused':'running'}"></i></div>`:''}`;
+ if(G.stage==='claim'){const cr=explainCall(G.last.t.k);act=(cr.opts&&cr.opts.length>1?cr.opts.map(n=>`<button class="btn" data-g="callN" data-n="${n}">${T.callN(n,Math.max(0,n-1-cr.nat))}</button>`).join(''):`<button class="btn" data-g="call">${T.call}</button>`)+`<button class="btn mj" data-g="mjc">${T.mj}</button><button class="ghost" data-g="pass2">${T.pass}</button><button class="ghost gxb" data-g="xch">${T.xchBtn}</button>${G.pend.ms?`<div class="gtimer"><i style="animation-duration:${G.pend.ms}ms;animation-delay:-${G.pend.ms-(G.paused?G.pend.rem:G.pend.deadline-Date.now())}ms;animation-play-state:${G.paused?'paused':'running'}"></i></div>`:''}`;}
  const last=G.last?`<div class="glast">${tl(G.last.t.k)}</div>`:'';
  MAIN.innerHTML=`<div class="gtop"><h2>${T.title}</h2><label class="toggle"><input type="checkbox" data-gh="1" ${H?'checked':''}>${T.hints}</label><label class="gtime">${T.timeL} <select data-gtm="1">${[6,12,20,0].map(v=>`<option value="${v}" ${(S.gTime??12)===v?'selected':''}>${v?v+' '+T.sec:T.noLim}</option>`).join('')}</select></label>${G.phase==='play'?`<button class="ghost gpause" data-g="pause">${G.paused?T.resume:T.pause}</button>`:''}<button class="ghost" data-g="new">${T.newG}</button></div>${G.paused?`<div class="gpaused">${T.paused}</div>`:''}
  <div class="gtab3"><div class="gfloor ${S.mat==='classic'?'':'gmat'}" style="background:${API.matBg(S.mat)}"><div class="gwt">${backs(Math.min(16,Math.ceil(G.wall.length/8)))}</div><div class="gwl">${backs(Math.min(9,Math.ceil(G.wall.length/14)))}</div><div class="gwr">${backs(Math.min(9,Math.ceil(G.wall.length/14)))}</div></div>
@@ -529,7 +530,7 @@ function click(e){
   if(!o.length){say(['xchNone']);G.xchOpts=null;return draw()}
   if(o.length===1){const x=o[0];const e2=G.exp[x.pi][x.ei],nat=G.hands[0].find(t=>t.k===e2.k),jk=e2.t[x.ti];e2.t[x.ti]=nat;G.hands[0]=G.hands[0].filter(t=>t!==nat);clearNew();jk.nw=1;G.hands[0].push(jk);G.xchOpts=null;say(['xchDoneP',x.pi===0?tx().you:tx().bots[x.pi],nm(x.k)]);return draw()}
   G.xchOpts=o;say(['xchPick']);return draw()}
- if(g==='call')return playerClaim('ex');if(g==='mjc')return playerClaim('mj');if(g==='pass2')return playerClaim(null);
+ if(g==='call')return playerClaim('ex');if(g==='callN')return playerClaim('ex',+b.dataset.n);if(g==='mjc')return playerClaim('mj');if(g==='pass2')return playerClaim(null);
  if(b.dataset.gx){const [pi,ei,ti]=b.dataset.gx.split(',').map(Number),e2=G.exp[pi][ei],nat=G.hands[0].find(t=>t.k===e2.k);if(!nat)return;
   const jk=e2.t[ti];e2.t[ti]=nat;G.hands[0]=G.hands[0].filter(t=>t!==nat);clearNew();jk.nw=1;G.hands[0].push(jk);G.xchOpts=null;say(['xchDone']);return draw()}
  if(b.dataset.gt!==undefined){const id=+b.dataset.gt,t=G.hands[0].find(x=>x.id===id);if(!t)return;
