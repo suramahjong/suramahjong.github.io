@@ -95,7 +95,7 @@ ru:{title:'Пробная игра против трёх ботов',
   notIn:t=>`Нельзя: ${t} нет в выбранной руке — забирать её незачем.`,
   notFit:(t,h)=>`Не стоит: ${t} не подходит к руке ${h} в том виде, как вы её уже собираете (по фишкам на стойке). Такой колл испортит руку.`,
   have:(t,n,h)=>`Колл не нужен: в руке ${h} нужно ${n} такие плитки, а у вас на стойке их уже ${n}. Группа собрана — держите её на стойке.`,few:(t,n,h)=>`Пока нельзя: чтобы открыть группу из ${n}, у вас на стойке уже должно быть ${n-1} фишки ${t} или джокеры. Сейчас: ${h}.`,
-  notMJ:(n,h)=>`Это ещё не маджонг: до руки ${h} не хватает ${n}.`},
+  notMJ:(n,h)=>`Это ещё не маджонг: до руки ${h} не хватает ${n}.`,jPair:t=>`Не хватает настоящей плитки ${t}: в паре джокер использовать нельзя — пара собирается только из двух настоящих одинаковых плиток.`},
  youWin:'Маджонг! Вы выиграли!',botWin:p=>`${p}: «Маджонг!»`,self:'из стены',onDisc:p=>`на сбросе: ${p}`,
  pays:(p,n)=>`${p} платит ${n}`,gets:(p,n)=>`${p} получает ${n}`,jl:'Без джокеров: всё ×2',youPay:n=>`Вы платите ${n}`,youGet:n=>`Вы получаете ${n}`,winHand:p=>`Выигрышная рука — ${p}:`,winExp:'Фишки с синей чертой снизу были выложены открыто (коллом).',
  wallG:'Стена закончилась, а маджонга нет — ничья. Перемешиваем и играем снова.',tot:'Счёт',
@@ -129,7 +129,7 @@ en:{title:'Practice game vs three bots',
   notIn:t=>`Not allowed: ${t} isn't in your chosen hand, so there's no reason to take it.`,
   notFit:(t,h)=>`Not a good idea: ${t} doesn't fit hand ${h} the way you are already building it (judging by your rack). This call would spoil the hand.`,
   have:(t,n,h)=>`No need to call: hand ${h} needs ${n} of this tile and you already hold ${n}. The group is complete — keep it on your rack.`,few:(t,n,h)=>`Not yet: to expose a group of ${n}, you must already hold ${n-1} ${t} or jokers. You have ${h}.`,
-  notMJ:(n,h)=>`That's not Mahjong yet: you're ${n} away from hand ${h}.`},
+  notMJ:(n,h)=>`That's not Mahjong yet: you're ${n} away from hand ${h}.`,jPair:t=>`You need a real ${t}: a joker can't be used in a pair — a pair is two real matching tiles.`},
  youWin:'Mahjong! You win!',botWin:p=>`${p}: "Mahjong!"`,self:'self-drawn',onDisc:p=>`on a discard from ${p}`,
  pays:(p,n)=>`${p} pays ${n}`,gets:(p,n)=>`${p} gets ${n}`,jl:'Jokerless: everything ×2',youPay:n=>`You pay ${n}`,youGet:n=>`You get ${n}`,winHand:p=>`Winning hand — ${p}:`,winExp:'Tiles with a blue line underneath were exposed (called).',
  wallG:'The wall ran out and nobody has Mahjong — a wall game. Shuffle and play again.',tot:'Score',
@@ -163,7 +163,7 @@ es:{title:'Partida de práctica contra tres bots',
   notIn:t=>`No se puede: ${t} no está en la mano que elegiste, no tiene sentido tomarla.`,
   notFit:(t,h)=>`No conviene: ${t} no encaja en la mano ${h} tal como ya la estás armando (según tu atril). Ese Call estropearía la mano.`,
   have:(t,n,h)=>`No hace falta: la mano ${h} necesita ${n} de esta ficha y ya tienes ${n}. El grupo está completo, guárdalo en tu atril.`,few:(t,n,h)=>`Todavía no: para exponer un grupo de ${n} ya debes tener ${n-1} ${t} o comodines. Tienes ${h}.`,
-  notMJ:(n,h)=>`Todavía no es Mahjong: te faltan ${n} para la mano ${h}.`},
+  notMJ:(n,h)=>`Todavía no es Mahjong: te faltan ${n} para la mano ${h}.`,jPair:t=>`Te falta un ${t} real: el comodín no se puede usar en una pareja, que son dos fichas reales iguales.`},
  youWin:'¡Mahjong! ¡Ganaste!',botWin:p=>`${p}: «¡Mahjong!»`,self:'de la pared',onDisc:p=>`con el descarte de ${p}`,
  pays:(p,n)=>`${p} paga ${n}`,gets:(p,n)=>`${p} recibe ${n}`,jl:'Sin comodines: todo ×2',youPay:n=>`Pagas ${n}`,youGet:n=>`Recibes ${n}`,winHand:p=>`Mano ganadora — ${p}:`,winExp:'Las fichas con una línea azul debajo estaban expuestas (con Call).',
  wallG:'Se acabó la pared y nadie tiene Mahjong: empate. Se mezcla y se juega otra vez.',tot:'Marcador',
@@ -250,6 +250,8 @@ function canEx(j,k){
   const g=v.g.find(([kk,n])=>kk===k&&n>=3);if(!g)continue;if(nat<2||nat>=g[1]||nat+J<g[1]-1||a>6)continue;return g[1]}
  return 0}
 // why the player may or may not call: uses only the hands the player chose
+// a pair (or single) that must be real tiles while the player still holds a joker: the joker can't fill it
+function pairGap(hand,b){if(!b)return null;const {c,J}=tally(hand,[]);if(!J)return null;for(const k in b.v.m){if((c[k]||0)<b.v.m[k])return k}return null}
 function explainCall(k){
  const hs=hs0()||HANDS.map((_,h)=>h),{c,J}=tally(G.hands[0],[]),nat=c[k]||0;
  const l=evalHand(G.hands[0],G.exp[0],hs);if(!l.length)return{why:G.exp[0].length&&hs0()?['why.dead',hs0().map(L).join(', ')]:['why.conc']};
@@ -281,7 +283,7 @@ function claims(from){
 function playerClaim(choice){
  const p=G.pend,k=G.last.t.k;
  if(choice===null){if(p.mjOk)G.an.miss.push({k,mj:1});else if(p.callOk)G.an.miss.push({k})}
- if(choice==='mj'&&!canMJ(0,k)){G.an.wrong++;const b=nearest([...G.hands[0],{k}]);say(['why.notMJ',b?b.a:'?',L(b?b.v.h:0)]);return draw()}
+ if(choice==='mj'&&!canMJ(0,k)){G.an.wrong++;const hh=[...G.hands[0],{k}],b=nearest(hh),pg=pairGap(hh,b);say(['why.notMJ',b?b.a:'?',L(b?b.v.h:0)],...(pg?[['why.jPair',{k:pg}]]:[]));return draw()}
  if(choice==='ex'){const r=explainCall(k);if(!r.n){G.an.wrong++;say(r.why);return draw()}G.an.log.push('Player called '+k);G.opt={c:r.n}}
  G.stage='wait';G.pend=null;resolve(p.from,p.bc,choice);
 }
@@ -521,7 +523,7 @@ function click(e){
  if(g==='pass')return pass();if(g==='y2')return vote(true);if(g==='stop')return vote(false);
  if(g==='court')return court(G.sel.length);if(g==='skipc'){G.sel=[];return court(0)}
  if(g==='disc'){if(G.sel.length===1)return discard(0,G.hands[0].find(t=>t.id===G.sel[0]));say(['pickFirst']);return draw()}
- if(g==='mjs'){if(isMJ(G.hands[0],G.exp[0]))return finish(0,null);G.an.wrong++;const b2=nearest(G.hands[0]);say(b2?['why.notMJ',b2.a,L(b2.v.h)]:['dead'],['goOn']);return draw()}
+ if(g==='mjs'){if(isMJ(G.hands[0],G.exp[0]))return finish(0,null);G.an.wrong++;const b2=nearest(G.hands[0]);const pg=pairGap(G.hands[0],b2);say(...(b2?[['why.notMJ',b2.a,L(b2.v.h)]]:[['dead']]),...(pg?[['why.jPair',{k:pg}]]:[]),['goOn']);return draw()}
  if(g==='xch'){if(!(G.phase==='play'&&G.turn===0&&G.stage==='discard')){also(['xchWhen']);return draw()}
   const o=[];G.exp.forEach((es,pi)=>es.forEach((e,ei)=>e.t.forEach((t,ti)=>{if(t.k==='j'&&G.hands[0].some(h=>h.k===e.k))o.push({pi,ei,ti,k:e.k})})));
   if(!o.length){say(['xchNone']);G.xchOpts=null;return draw()}
